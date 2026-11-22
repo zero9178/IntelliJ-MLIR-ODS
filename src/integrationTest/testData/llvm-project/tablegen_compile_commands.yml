@@ -86,29 +86,65 @@
   filepath: "llvm/include/llvm/Frontend/OpenMP/OMP.td"
   includes: "llvm/include/llvm/Frontend/OpenMP;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/ARM/ARM.td"
-  includes: "llvm/lib/Target/ARM;llvm/include"
---- !FileInfo:
-  filepath: "llvm/lib/Target/AArch64/AArch64.td"
+  filepath: "llvm/lib/Target/AArch64/AArch64TargetParserDef.td"
   includes: "llvm/lib/Target/AArch64;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/RISCV/RISCV.td"
+  filepath: "llvm/lib/Target/RISCV/RISCVTargetParserDef.td"
   includes: "llvm/lib/Target/RISCV;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/PowerPC/PPC.td"
+  filepath: "llvm/lib/Target/PowerPC/PPCTargetParserDef.td"
   includes: "llvm/lib/Target/PowerPC;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/AMDGPU/R600.td"
+  filepath: "llvm/lib/Target/AMDGPU/R600TargetParserDef.td"
   includes: "llvm/lib/Target/AMDGPU;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/AMDGPU/AMDGPU.td"
+  filepath: "llvm/lib/Target/AMDGPU/AMDGPUTargetParserDef.td"
   includes: "llvm/lib/Target/AMDGPU;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/lib/Conversion/GPUToROCDL/GPUToROCDL.td"
-  includes: "mlir/lib/Conversion/GPUToROCDL;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/IR/IROptions.td"
+  includes: "llvm/lib/IR;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/lib/Conversion/ShapeToStandard/ShapeToStandard.td"
-  includes: "mlir/lib/Conversion/ShapeToStandard;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/CGData/CGDataOptions.td"
+  includes: "llvm/lib/CGData;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/CodeGen/CodeGenOptions.td"
+  includes: "llvm/lib/CodeGen;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/CodeGen/CodeGenToolOptions.td"
+  includes: "llvm/lib/CodeGen;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/CodeGen/SelectionDAG/SelectionDAGOptions.td"
+  includes: "llvm/lib/CodeGen/SelectionDAG;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Bitcode/Reader/BitReaderOptions.td"
+  includes: "llvm/lib/Bitcode/Reader;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Bitcode/Writer/BitWriterOptions.td"
+  includes: "llvm/lib/Bitcode/Writer;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Transforms/Instrumentation/InstrumentationOptions.td"
+  includes: "llvm/lib/Transforms/Instrumentation;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Transforms/InstCombine/InstCombineCLOptions.td"
+  includes: "llvm/lib/Transforms/InstCombine;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Transforms/Scalar/ScalarOptions.td"
+  includes: "llvm/lib/Transforms/Scalar;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Transforms/IPO/IPOOptions.td"
+  includes: "llvm/lib/Transforms/IPO;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Transforms/Vectorize/VectorizeOptions.td"
+  includes: "llvm/lib/Transforms/Vectorize;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Analysis/AnalysisOptions.td"
+  includes: "llvm/lib/Analysis;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/MC/MCCLOptions.td"
+  includes: "llvm/lib/MC;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/MC/MCToolOptions.td"
+  includes: "llvm/lib/MC;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/ExecutionEngine/JITLink/COFFOptions.td"
   includes: "llvm/lib/ExecutionEngine/JITLink;llvm/include"
@@ -176,6 +212,12 @@
   filepath: "llvm/lib/Target/AArch64/AArch64.td"
   includes: "llvm/lib/Target/AArch64;llvm/include"
 --- !FileInfo:
+  filepath: "llvm/lib/Target/AArch64/AArch64Options.td"
+  includes: "llvm/lib/Target/AArch64;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/AArch64/MCTargetDesc/AArch64MCOptions.td"
+  includes: "llvm/lib/Target/AArch64;llvm/include"
+--- !FileInfo:
   filepath: "llvm/lib/Target/AMDGPU/AMDGPU.td"
   includes: "llvm/lib/Target/AMDGPU;llvm/include"
 --- !FileInfo:
@@ -250,6 +292,12 @@
 --- !FileInfo:
   filepath: "llvm/lib/Target/AMDGPU/R600.td"
   includes: "llvm/lib/Target/AMDGPU;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/AMDGPU/AMDGPUOptions.td"
+  includes: "llvm/lib/Target/AMDGPU;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/ARM/ARM.td"
+  includes: "llvm/lib/Target/ARM;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/ARM/ARM.td"
   includes: "llvm/lib/Target/ARM;llvm/include"
@@ -437,8 +485,8 @@
   filepath: "llvm/lib/Target/Lanai/Lanai.td"
   includes: "llvm/lib/Target/Lanai;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/LoongArch/LoongArch.td"
-  includes: "llvm/lib/Target/LoongArch;llvm/include"
+  filepath: "llvm/lib/Target/Lanai/LanaiOptions.td"
+  includes: "llvm/lib/Target/Lanai;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/LoongArch/LoongArch.td"
   includes: "llvm/lib/Target/LoongArch;llvm/include"
@@ -467,8 +515,8 @@
   filepath: "llvm/lib/Target/LoongArch/LoongArch.td"
   includes: "llvm/lib/Target/LoongArch;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/Mips/Mips.td"
-  includes: "llvm/lib/Target/Mips;llvm/include"
+  filepath: "llvm/lib/Target/LoongArch/LoongArch.td"
+  includes: "llvm/lib/Target/LoongArch;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/Mips/Mips.td"
   includes: "llvm/lib/Target/Mips;llvm/include"
@@ -513,6 +561,15 @@
   includes: "llvm/lib/Target/Mips;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/Mips/Mips.td"
+  includes: "llvm/lib/Target/Mips;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/Mips/Mips.td"
+  includes: "llvm/lib/Target/Mips;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/Mips/MipsOptions.td"
+  includes: "llvm/lib/Target/Mips;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/Mips/MCTargetDesc/MipsMCOptions.td"
   includes: "llvm/lib/Target/Mips;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/MSP430/MSP430.td"
@@ -543,6 +600,9 @@
   includes: "llvm/lib/Target/MSP430;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/MSP430/MSP430.td"
+  includes: "llvm/lib/Target/MSP430;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/MSP430/MSP430Options.td"
   includes: "llvm/lib/Target/MSP430;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/NVPTX/NVPTX.td"
@@ -561,6 +621,9 @@
   includes: "llvm/lib/Target/NVPTX;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/NVPTX/NVPTX.td"
+  includes: "llvm/lib/Target/NVPTX;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/NVPTX/NVPTXOptions.td"
   includes: "llvm/lib/Target/NVPTX;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/PowerPC/PPC.td"
@@ -662,8 +725,11 @@
   filepath: "llvm/lib/Target/RISCV/RISCVGISel.td"
   includes: "llvm/lib/Target/RISCV;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/Sparc/Sparc.td"
-  includes: "llvm/lib/Target/Sparc;llvm/include"
+  filepath: "llvm/lib/Target/RISCV/RISCVOptions.td"
+  includes: "llvm/lib/Target/RISCV;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/RISCV/MCTargetDesc/RISCVMCOptions.td"
+  includes: "llvm/lib/Target/RISCV;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/Sparc/Sparc.td"
   includes: "llvm/lib/Target/Sparc;llvm/include"
@@ -693,6 +759,12 @@
   includes: "llvm/lib/Target/Sparc;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/Sparc/Sparc.td"
+  includes: "llvm/lib/Target/Sparc;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/Sparc/Sparc.td"
+  includes: "llvm/lib/Target/Sparc;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/Sparc/SparcOptions.td"
   includes: "llvm/lib/Target/Sparc;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/SPIRV/SPIRV.td"
@@ -722,8 +794,8 @@
   filepath: "llvm/lib/Target/SPIRV/SPIRV.td"
   includes: "llvm/lib/Target/SPIRV;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/lib/Target/SystemZ/SystemZ.td"
-  includes: "llvm/lib/Target/SystemZ;llvm/include"
+  filepath: "llvm/lib/Target/SPIRV/SPIRVOptions.td"
+  includes: "llvm/lib/Target/SPIRV;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/SystemZ/SystemZ.td"
   includes: "llvm/lib/Target/SystemZ;llvm/include"
@@ -755,62 +827,11 @@
   filepath: "llvm/lib/Target/SystemZ/SystemZ.td"
   includes: "llvm/lib/Target/SystemZ;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/Target/SystemZ/SystemZ.td"
+  includes: "llvm/lib/Target/SystemZ;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestTypeDefs.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestTypeDefs.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestEnumDefs.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestEnumDefs.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
-  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/Target/SystemZ/SystemZ.td"
+  includes: "llvm/lib/Target/SystemZ;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/VE/VE.td"
   includes: "llvm/lib/Target/VE;llvm/include"
@@ -841,30 +862,6 @@
 --- !FileInfo:
   filepath: "llvm/lib/Target/VE/VE.td"
   includes: "llvm/lib/Target/VE;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
-  includes: "mlir/test/lib/Dialect/Transform;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Interfaces/TilingInterface/TestTilingInterfaceTransformOps.td"
-  includes: "mlir/test/lib/Interfaces/TilingInterface;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Interfaces/TilingInterface/TestTilingInterfaceTransformOps.td"
-  includes: "mlir/test/lib/Interfaces/TilingInterface;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/WebAssembly/WebAssembly.td"
   includes: "llvm/lib/Target/WebAssembly;llvm/include"
@@ -908,12 +905,6 @@
   filepath: "llvm/lib/Target/WebAssembly/WebAssemblyGISel.td"
   includes: "llvm/lib/Target/WebAssembly;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/test/lib/Transforms/TestTransformsOps.td"
-  includes: "mlir/test/lib/Transforms;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/test/lib/Transforms/TestTransformsOps.td"
-  includes: "mlir/test/lib/Transforms;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
   filepath: "llvm/lib/Target/X86/X86.td"
   includes: "llvm/lib/Target/X86;llvm/include"
 --- !FileInfo:
@@ -971,14 +962,11 @@
   filepath: "llvm/lib/Target/X86/X86.td"
   includes: "llvm/lib/Target/X86;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/unittests/TableGen/enums.td"
-  includes: "mlir/unittests/TableGen;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/Target/X86/X86Options.td"
+  includes: "llvm/lib/Target/X86;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/unittests/TableGen/enums.td"
-  includes: "mlir/unittests/TableGen;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/unittests/TableGen/passes.td"
-  includes: "mlir/unittests/TableGen;build/tools/mlir/include;mlir/include;llvm/include"
+  filepath: "llvm/lib/Target/X86/MCTargetDesc/X86MCOptions.td"
+  includes: "llvm/lib/Target/X86;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/Target/XCore/XCore.td"
   includes: "llvm/lib/Target/XCore;llvm/include"
@@ -1003,6 +991,12 @@
 --- !FileInfo:
   filepath: "llvm/lib/Target/XCore/XCore.td"
   includes: "llvm/lib/Target/XCore;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Target/XCore/XCoreOptions.td"
+  includes: "llvm/lib/Target/XCore;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/lib/Passes/PassesOptions.td"
+  includes: "llvm/lib/Passes;llvm/include"
 --- !FileInfo:
   filepath: "llvm/lib/ToolDrivers/llvm-dlltool/Options.td"
   includes: "llvm/lib/ToolDrivers/llvm-dlltool;llvm/include"
@@ -1010,149 +1004,8 @@
   filepath: "llvm/lib/ToolDrivers/llvm-lib/Options.td"
   includes: "llvm/lib/ToolDrivers/llvm-lib;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/examples/toy/Ch2/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch2/include/toy;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch2/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch2/include/toy;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch2/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch2/include/toy;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch2/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch2/include/toy;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch3/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch3/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch3/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch3/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch3/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch3/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch3/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch3/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch3/mlir/ToyCombine.td"
-  includes: "mlir/examples/toy/Ch3;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch4/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch4/mlir/ToyCombine.td"
-  includes: "mlir/examples/toy/Ch4;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch5/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch5/mlir/ToyCombine.td"
-  includes: "mlir/examples/toy/Ch5;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch5/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch6/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch6/mlir/ToyCombine.td"
-  includes: "mlir/examples/toy/Ch6;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch6/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/Ops.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/include/toy/ShapeInferenceInterface.td"
-  includes: "mlir/examples/toy/Ch7/include/toy;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/toy/Ch7/mlir/ToyCombine.td"
-  includes: "mlir/examples/toy/Ch7;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/toy/Ch7/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch2/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch2/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch2/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch2/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch2/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch2/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch2/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch2/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch2/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch3/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch3/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch3/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch3/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch3/include/MyExtensionTypes.td"
-  includes: "mlir/examples/transform/Ch3/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch3/include/MyExtensionTypes.td"
-  includes: "mlir/examples/transform/Ch3/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch3/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch3/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch3/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch4/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch4/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch4/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch4/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch4/include"
---- !FileInfo:
-  filepath: "mlir/examples/transform/Ch4/include/MyExtension.td"
-  includes: "mlir/examples/transform/Ch4/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch4/include"
+  filepath: "llvm/utils/split-file/Opts.td"
+  includes: "llvm/utils/split-file;llvm/include"
 --- !FileInfo:
   filepath: "llvm/tools/llvm-nm/Opts.td"
   includes: "llvm/tools/llvm-nm;llvm/include"
@@ -1160,500 +1013,8 @@
   filepath: "llvm/tools/llvm-readobj/Opts.td"
   includes: "llvm/tools/llvm-readobj;llvm/include"
 --- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/StmtNodes.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/DeclNodes.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/TypeNodes.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/PropertiesBase.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/PropertiesBase.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/TypeProperties.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/TypeProperties.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/CommentNodes.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/CommentHTMLTags.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/CommentHTMLTags.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/CommentHTMLNamedCharacterReferences.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/CommentCommands.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/CommentCommands.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/AST/StmtDataCollectors.td"
-  includes: "clang/include/clang/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Diagnostic.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Builtins.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsAArch64.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsARM.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsAMDGPU.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsBPF.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsDirectX.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsHexagon.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsNVPTX.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsRISCV.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsSPIRVCommon.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsSPIRVVK.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsSPIRVCL.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsSystemZ.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsX86.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsX86_64.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinsZOS.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinTemplates.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/BuiltinTraits.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_neon.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_fp16.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_mve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_mve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_mve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_mve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_cde.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_cde.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_cde.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_cde.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_sifive_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_sifive_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_sifive_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_andes_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_andes_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_andes_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Options/Options.td"
-  includes: "clang/include/clang/Options;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/StaticAnalyzer/Checkers/Checkers.td"
-  includes: "clang/include/clang/StaticAnalyzer/Checkers;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Tooling/Syntax/Nodes.td"
-  includes: "clang/include/clang/Tooling/Syntax;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Tooling/Syntax/Nodes.td"
-  includes: "clang/include/clang/Tooling/Syntax;clang/include;llvm/include"
---- !FileInfo:
   filepath: "lld/COFF/Options.td"
   includes: "lld/COFF;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_neon.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_fp16.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_sme.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_bf16.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_mve.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_cde.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/arm_neon.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/riscv_vector.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/HLSLIntrinsics.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/HLSLIntrinsics.td"
-  includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "lld/ELF/Options.td"
   includes: "lld/ELF;llvm/include"
@@ -1661,17 +1022,8 @@
   filepath: "lld/MachO/Options.td"
   includes: "lld/MachO;llvm/include"
 --- !FileInfo:
-  filepath: "clang/lib/AST/ByteCode/Opcodes.td"
-  includes: "clang/lib/AST;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/include/clang/Basic/Attr.td"
-  includes: "clang/lib/AST;clang/include;clang/include;llvm/include"
---- !FileInfo:
   filepath: "lld/MinGW/Options.td"
   includes: "lld/MinGW;llvm/include"
---- !FileInfo:
-  filepath: "clang/lib/Sema/OpenCLBuiltins.td"
-  includes: "clang/lib/Sema;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "lld/wasm/Options.td"
   includes: "lld/wasm;llvm/include"
@@ -1715,6 +1067,9 @@
   filepath: "mlir/include/mlir/Conversion/ConvertToEmitC/ConvertToEmitCPatternInterface.td"
   includes: "mlir/include/mlir/Conversion/ConvertToEmitC;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
+  filepath: "mlir/include/mlir/Conversion/SCFToControlFlow/SCFToControlFlowDialectInterface.td"
+  includes: "mlir/include/mlir/Conversion/SCFToControlFlow;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/Affine/IR/AffineOps.td"
   includes: "mlir/include/mlir/Dialect/Affine/IR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
@@ -2216,6 +1571,12 @@
   filepath: "mlir/include/mlir/Dialect/DLTI/DLTIAttrs.td"
   includes: "mlir/include/mlir/Dialect/DLTI;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/DLTI/DLTIOpInterfaces.td"
+  includes: "mlir/include/mlir/Dialect/DLTI;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/DLTI/DLTIOpInterfaces.td"
+  includes: "mlir/include/mlir/Dialect/DLTI;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/EmitC/IR/EmitC.td"
   includes: "mlir/include/mlir/Dialect/EmitC/IR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
@@ -2371,6 +1732,54 @@
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/GPU/Transforms/Passes.td"
   includes: "mlir/include/mlir/Dialect/GPU/Transforms;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/NVVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/ROCDL;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/SPIRV;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM/Passes.td"
+  includes: "mlir/include/mlir/Dialect/GPU/Transforms/XeVM;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/GPU/TransformOps/GPUTransformOps.td"
   includes: "mlir/include/mlir/Dialect/GPU/TransformOps;build/tools/mlir/include;mlir/include;llvm/include"
@@ -2588,22 +1997,124 @@
   filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td"
   includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td"
-  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMOps.td"
-  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMTypes.td"
   includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMTypes.td"
   includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMIntrinsicOps.td"
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
   includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMIntrinsicOps.td"
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
+  includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
   includes: "mlir/include/mlir/Dialect/LLVMIR;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/LLVMIR/LLVMAllOps.td"
@@ -2836,6 +2347,15 @@
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/Math/IR/MathOps.td"
   includes: "mlir/include/mlir/Dialect/Math/IR;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/Math/TransformOps/MathTransformOps.td"
+  includes: "mlir/include/mlir/Dialect/Math/TransformOps;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/Math/TransformOps/MathTransformOps.td"
+  includes: "mlir/include/mlir/Dialect/Math/TransformOps;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/include/mlir/Dialect/Math/TransformOps/MathTransformOps.td"
+  includes: "mlir/include/mlir/Dialect/Math/TransformOps;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/include/mlir/Dialect/Math/Transforms/Passes.td"
   includes: "mlir/include/mlir/Dialect/Math/Transforms;build/tools/mlir/include;mlir/include;llvm/include"
@@ -4349,9 +3869,6 @@
   filepath: "mlir/include/mlir/Interfaces/SideEffectInterfaces.td"
   includes: "mlir/include/mlir/Interfaces;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "clang/tools/clang-linker-wrapper/LinkerWrapperOpts.td"
-  includes: "clang/tools/clang-linker-wrapper;clang/include;llvm/include"
---- !FileInfo:
   filepath: "mlir/include/mlir/Interfaces/SubsetOpInterface.td"
   includes: "mlir/include/mlir/Interfaces;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
@@ -4463,20 +3980,8 @@
   filepath: "mlir/include/mlir/Transforms/Passes.td"
   includes: "mlir/include/mlir/Transforms;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "clang/tools/clang-nvlink-wrapper/NVLinkOpts.td"
-  includes: "clang/tools/clang-nvlink-wrapper;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/tools/clang-scan-deps/Opts.td"
-  includes: "clang/tools/clang-scan-deps;clang/include;llvm/include"
---- !FileInfo:
   filepath: "mlir/lib/Dialect/Arith/IR/ArithCanonicalization.td"
   includes: "mlir/lib/Dialect/Arith/IR;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/tools/clang-sycl-linker/SYCLLinkOpts.td"
-  includes: "clang/tools/clang-sycl-linker;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "clang/tools/clang-installapi/InstallAPIOpts.td"
-  includes: "clang/tools/clang-installapi;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/lib/Dialect/Shape/IR/ShapeCanonicalization.td"
   includes: "mlir/lib/Dialect/Shape/IR;build/tools/mlir/include;mlir/include;llvm/include"
@@ -4490,165 +3995,6 @@
   filepath: "mlir/lib/Conversion/ShapeToStandard/ShapeToStandard.td"
   includes: "mlir/lib/Conversion/ShapeToStandard;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/CodeGen/CGPasses.td"
-  includes: "flang/include/flang/Optimizer/CodeGen;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/Attributes/CUFAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF/Attributes;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/Attributes/CUFAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF/Attributes;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/Attributes/CUFAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF/Attributes;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/Attributes/CUFAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF/Attributes;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/CUFDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/CUFDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/CUFOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUF/CUFOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/CUF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRCG/CGOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/FIRCG;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRCG/CGOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/FIRCG;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/MIF/MIFDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect/MIF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/MIF/MIFDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect/MIF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/MIF/MIFOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/MIF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/MIF/MIFOps.td"
-  includes: "flang/include/flang/Optimizer/Dialect/MIF;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRDialect.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIRAttr.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROps.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROps.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROps.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROps.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FortranVariableInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FortranVariableInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FirAliasTagOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FirAliasTagOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/SafeTempArrayCopyAttrInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/SafeTempArrayCopyAttrInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROperationMoveOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROperationMoveOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUDAKernelOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CUDAKernelOpInterface.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/CanonicalizationPatterns.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Dialect/FIROps.td"
-  includes: "flang/include/flang/Optimizer/Dialect;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROpBase.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROps.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROps.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROps.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/HLFIROps.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/HLFIR/Passes.td"
-  includes: "flang/include/flang/Optimizer/HLFIR;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/Transforms/Passes.td"
-  includes: "flang/include/flang/Optimizer/Transforms;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/OpenACC/Passes.td"
-  includes: "flang/include/flang/Optimizer/OpenACC;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
-  filepath: "flang/include/flang/Optimizer/OpenMP/Passes.td"
-  includes: "flang/include/flang/Optimizer/OpenMP;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
---- !FileInfo:
   filepath: "mlir/test/lib/Dialect/Test/TestInterfaces.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
@@ -4694,16 +4040,52 @@
   filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
-  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOps.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
+  includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
+--- !FileInfo:
+  filepath: "mlir/test/lib/Dialect/Test/TestOpsSyntax.td"
   includes: "mlir/test/lib/Dialect/Test;build/tools/mlir/include;mlir/include;llvm/include"
 --- !FileInfo:
   filepath: "mlir/test/lib/Dialect/Transform/TestTransformDialectExtension.td"
@@ -4744,9 +4126,6 @@
 --- !FileInfo:
   filepath: "mlir/unittests/TableGen/passes.td"
   includes: "mlir/unittests/TableGen;build/tools/mlir/include;mlir/include;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/dsymutil/Options.td"
-  includes: "llvm/tools/dsymutil;llvm/include"
 --- !FileInfo:
   filepath: "mlir/examples/toy/Ch2/include/toy/Ops.td"
   includes: "mlir/examples/toy/Ch2/include/toy;build/tools/mlir/include;mlir/include;llvm/include"
@@ -4891,9 +4270,6 @@
 --- !FileInfo:
   filepath: "mlir/examples/transform/Ch4/include/MyExtension.td"
   includes: "mlir/examples/transform/Ch4/include;build/tools/mlir/include;mlir/include;llvm/include;mlir/examples/transform/Ch4/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-cas/Options.td"
-  includes: "llvm/tools/llvm-cas;llvm/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/Attr.td"
   includes: "clang/include/clang/AST;clang/include;llvm/include"
@@ -5045,9 +4421,6 @@
   filepath: "clang/include/clang/Basic/Diagnostic.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-cgdata/Opts.td"
-  includes: "llvm/tools/llvm-cgdata;llvm/include"
---- !FileInfo:
   filepath: "clang/include/clang/Basic/Diagnostic.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
@@ -5155,9 +4528,6 @@
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/Attr.td"
   includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-cvtres/Opts.td"
-  includes: "llvm/tools/llvm-cvtres;llvm/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/Attr.td"
   includes: "clang/include/clang/Basic;clang/include;clang/include;llvm/include"
@@ -5181,6 +4551,9 @@
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/BuiltinsAMDGPU.td"
+  includes: "clang/include/clang/Basic;clang/include;llvm/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/Basic/BuiltinsAVR.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/BuiltinsBPF.td"
@@ -5300,9 +4673,6 @@
   filepath: "clang/include/clang/Basic/riscv_vector.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-cxxfilt/Opts.td"
-  includes: "llvm/tools/llvm-cxxfilt;llvm/include"
---- !FileInfo:
   filepath: "clang/include/clang/Basic/riscv_vector.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
@@ -5323,6 +4693,87 @@
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/riscv_andes_vector.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;mlir/include;build/tools/mlir/include;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIRDialectBytecode.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIROps.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIRTypeConstraints.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/IR/CIRTypeConstraints.td"
+  includes: "clang/include/clang/CIR/Dialect/IR;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/Passes.td"
+  includes: "clang/include/clang/CIR/Dialect;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/Passes.td"
+  includes: "clang/include/clang/CIR/Dialect;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/Passes.td"
+  includes: "clang/include/clang/CIR/Dialect;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Dialect/Passes.td"
+  includes: "clang/include/clang/CIR/Dialect;mlir/include;build/tools/mlir/include;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/ASTAttrInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/ASTAttrInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIROpInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIROpInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIRLoopOpInterface.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIRLoopOpInterface.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIRTypeInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
+--- !FileInfo:
+  filepath: "clang/include/clang/CIR/Interfaces/CIRTypeInterfaces.td"
+  includes: "clang/include/clang/CIR/Interfaces;clang/include;llvm/include;mlir/include;build/tools/mlir/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Options/Options.td"
   includes: "clang/include/clang/Options;clang/include;llvm/include"
@@ -5363,12 +4814,6 @@
   filepath: "clang/include/clang/Tooling/Syntax/Nodes.td"
   includes: "clang/include/clang/Tooling/Syntax;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-debuginfod/Opts.td"
-  includes: "llvm/tools/llvm-debuginfod;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-debuginfod-find/Opts.td"
-  includes: "llvm/tools/llvm-debuginfod-find;llvm/include"
---- !FileInfo:
   filepath: "clang/include/clang/Basic/arm_neon.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
@@ -5402,71 +4847,17 @@
   filepath: "clang/include/clang/Basic/HLSLIntrinsics.td"
   includes: "clang/include/clang/Basic;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-dwarfutil/Options.td"
-  includes: "llvm/tools/llvm-dwarfutil;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-dwp/Opts.td"
-  includes: "llvm/tools/llvm-dwp;llvm/include"
---- !FileInfo:
   filepath: "clang/lib/AST/ByteCode/Opcodes.td"
   includes: "clang/lib/AST;clang/include;llvm/include"
 --- !FileInfo:
   filepath: "clang/include/clang/Basic/Attr.td"
   includes: "clang/lib/AST;clang/include;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-gsymutil/Opts.td"
-  includes: "llvm/tools/llvm-gsymutil;llvm/include"
---- !FileInfo:
   filepath: "clang/lib/Sema/OpenCLBuiltins.td"
   includes: "clang/lib/Sema;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-ifs/Opts.td"
-  includes: "llvm/tools/llvm-ifs;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-libtool-darwin/Opts.td"
-  includes: "llvm/tools/llvm-libtool-darwin;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-lipo/LipoOpts.td"
-  includes: "llvm/tools/llvm-lipo;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-ml/Opts.td"
-  includes: "llvm/tools/llvm-ml;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-mt/Opts.td"
-  includes: "llvm/tools/llvm-mt;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objcopy/ObjcopyOpts.td"
-  includes: "llvm/tools/llvm-objcopy;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objcopy/InstallNameToolOpts.td"
-  includes: "llvm/tools/llvm-objcopy;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objcopy/BitcodeStripOpts.td"
-  includes: "llvm/tools/llvm-objcopy;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objcopy/StripOpts.td"
-  includes: "llvm/tools/llvm-objcopy;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objcopy/ExtractBundleEntryOpts.td"
-  includes: "llvm/tools/llvm-objcopy;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objdump/ObjdumpOpts.td"
-  includes: "llvm/tools/llvm-objdump;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-objdump/OtoolOpts.td"
-  includes: "llvm/tools/llvm-objdump;llvm/include"
---- !FileInfo:
   filepath: "clang/tools/clang-linker-wrapper/LinkerWrapperOpts.td"
   includes: "clang/tools/clang-linker-wrapper;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-rc/Opts.td"
-  includes: "llvm/tools/llvm-rc;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-rc/WindresOpts.td"
-  includes: "llvm/tools/llvm-rc;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-readtapi/TapiOpts.td"
-  includes: "llvm/tools/llvm-readtapi;llvm/include"
 --- !FileInfo:
   filepath: "clang/tools/clang-nvlink-wrapper/NVLinkOpts.td"
   includes: "clang/tools/clang-nvlink-wrapper;clang/include;llvm/include"
@@ -5474,41 +4865,11 @@
   filepath: "clang/tools/clang-scan-deps/Opts.td"
   includes: "clang/tools/clang-scan-deps;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-size/Opts.td"
-  includes: "llvm/tools/llvm-size;llvm/include"
---- !FileInfo:
   filepath: "clang/tools/clang-sycl-linker/SYCLLinkOpts.td"
   includes: "clang/tools/clang-sycl-linker;clang/include;llvm/include"
 --- !FileInfo:
-  filepath: "llvm/tools/llvm-strings/Opts.td"
-  includes: "llvm/tools/llvm-strings;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-symbolizer/Opts.td"
-  includes: "llvm/tools/llvm-symbolizer;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/llvm-tli-checker/Opts.td"
-  includes: "llvm/tools/llvm-tli-checker;llvm/include"
---- !FileInfo:
   filepath: "clang/tools/clang-installapi/InstallAPIOpts.td"
   includes: "clang/tools/clang-installapi;clang/include;llvm/include"
---- !FileInfo:
-  filepath: "llvm/tools/sancov/Opts.td"
-  includes: "llvm/tools/sancov;llvm/include"
---- !FileInfo:
-  filepath: "llvm/examples/OptSubcommand/Opts.td"
-  includes: "llvm/examples/OptSubcommand;llvm/include"
---- !FileInfo:
-  filepath: "llvm/unittests/Option/Opts.td"
-  includes: "llvm/unittests/Option;llvm/include"
---- !FileInfo:
-  filepath: "llvm/unittests/Option/SubCommandOpts.td"
-  includes: "llvm/unittests/Option;llvm/include"
---- !FileInfo:
-  filepath: "llvm/unittests/TableGen/Automata.td"
-  includes: "llvm/unittests/TableGen;llvm/include"
---- !FileInfo:
-  filepath: "llvm/unittests/TableGen/Automata.td"
-  includes: "llvm/unittests/TableGen;llvm/include"
 --- !FileInfo:
   filepath: "flang/include/flang/Optimizer/CodeGen/CGPasses.td"
   includes: "flang/include/flang/Optimizer/CodeGen;flang/include;llvm/include;mlir/include;build/tools/mlir/include;clang/include"
@@ -5678,6 +5039,9 @@
   filepath: "llvm/tools/llvm-cgdata/Opts.td"
   includes: "llvm/tools/llvm-cgdata;llvm/include"
 --- !FileInfo:
+  filepath: "llvm/tools/llvm-cov/GcovOpts.td"
+  includes: "llvm/tools/llvm-cov;llvm/include"
+--- !FileInfo:
   filepath: "llvm/tools/llvm-cvtres/Opts.td"
   includes: "llvm/tools/llvm-cvtres;llvm/include"
 --- !FileInfo:
@@ -5756,11 +5120,20 @@
   filepath: "llvm/tools/llvm-tli-checker/Opts.td"
   includes: "llvm/tools/llvm-tli-checker;llvm/include"
 --- !FileInfo:
+  filepath: "llvm/tools/obj2yaml/Opts.td"
+  includes: "llvm/tools/obj2yaml;llvm/include"
+--- !FileInfo:
   filepath: "llvm/tools/sancov/Opts.td"
   includes: "llvm/tools/sancov;llvm/include"
 --- !FileInfo:
+  filepath: "llvm/tools/yaml2obj/Opts.td"
+  includes: "llvm/tools/yaml2obj;llvm/include"
+--- !FileInfo:
   filepath: "llvm/examples/OptSubcommand/Opts.td"
   includes: "llvm/examples/OptSubcommand;llvm/include"
+--- !FileInfo:
+  filepath: "llvm/unittests/Option/LibraryOpts.td"
+  includes: "llvm/unittests/Option;llvm/include"
 --- !FileInfo:
   filepath: "llvm/unittests/Option/Opts.td"
   includes: "llvm/unittests/Option;llvm/include"

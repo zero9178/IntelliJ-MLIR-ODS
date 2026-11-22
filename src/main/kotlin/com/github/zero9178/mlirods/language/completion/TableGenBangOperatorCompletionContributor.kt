@@ -72,7 +72,7 @@ private object TypeAndArgumentsInsertHandler : InsertHandler<LookupElement> {
 }
 
 private fun bangOperatorLookupElement(operator: TableGenBangOperator) =
-    LookupElementBuilder.create(operator.operatorName).bold().withInsertHandler(
+    LookupElementBuilder.create(operator, operator.operatorName).bold().withInsertHandler(
         // The platform handler suffices for operators taking only parentheses.
         if (operator.typeArgument == TableGenTypeArgument.REQUIRED) TypeAndArgumentsInsertHandler
         else ParenthesesInsertHandler.WITH_PARAMETERS

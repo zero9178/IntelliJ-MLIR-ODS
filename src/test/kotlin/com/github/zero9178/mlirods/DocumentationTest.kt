@@ -1,16 +1,14 @@
 package com.github.zero9178.mlirods
 
-import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefStatement
-import com.github.zero9178.mlirods.language.generated.psi.TableGenMulticlassStatement
+import com.github.zero9178.mlirods.language.psi.TableGenBangOperator
 import com.intellij.lang.documentation.DocumentationMarkup
+import com.intellij.lang.documentation.ide.IdeDocumentationTargetProvider
 import com.intellij.model.Pointer
 import com.intellij.openapi.application.readAction
 import com.intellij.platform.backend.documentation.DocumentationData
 import com.intellij.platform.backend.documentation.DocumentationTarget
-import com.intellij.platform.backend.documentation.PsiDocumentationTargetProvider
 import com.intellij.platform.backend.documentation.impl.resolveLinkToTarget
-import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.DumbModeTestUtils
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -20,12 +18,22 @@ import org.jsoup.nodes.Element
 class DocumentationTest : BasePlatformTestCase() {
 
     /**
-     * Returns the documentation target the registered providers yield for [element].
+     * Returns the documentation target the IDE shows at the caret, if any.
      */
-    private fun documentationTarget(element: PsiElement): DocumentationTarget? =
-        PsiDocumentationTargetProvider.EP_NAME.extensionList.firstNotNullOfOrNull {
-            it.documentationTarget(element, null)
-        }
+    private fun targetAtCaret(): DocumentationTarget? {
+        val targets = IdeDocumentationTargetProvider.getInstance(project)
+            .documentationTargets(myFixture.editor, myFixture.file, myFixture.caretOffset)
+        assertTrue("expected at most one documentation target, got $targets", targets.size <= 1)
+        return targets.firstOrNull()
+    }
+
+    /**
+     * Returns the documentation target the IDE shows at the caret in [code], if any.
+     */
+    private fun targetAtCaret(code: String): DocumentationTarget? {
+        myFixture.configureByText("test.td", code)
+        return targetAtCaret()
+    }
 
     /**
      * Returns the documentation HTML [target] renders. Like the platform does, it is computed in a read action of a
@@ -40,17 +48,9 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     /**
-     * Returns the documentation HTML shown for [element].
+     * Returns the documentation HTML shown at the caret in [code].
      */
-    private fun documentation(element: PsiElement): String? = computeHtml(documentationTarget(element))
-
-    /**
-     * Returns the documentation HTML shown for the element the caret resolves to.
-     */
-    private fun docAtCaret(code: String): String? {
-        myFixture.configureByText("test.td", code)
-        return documentation(myFixture.elementAtCaret)
-    }
+    private fun docAtCaret(code: String): String? = computeHtml(targetAtCaret(code))
 
     /**
      * Returns the element of the documentation section with the given [cssClass].
@@ -93,10 +93,9 @@ class DocumentationTest : BasePlatformTestCase() {
 
     /**
      * Returns the documentation HTML shown after clicking the hyperlink labelled [label] within the definition section
-     * of the documentation of [element].
+     * of the documentation of [target].
      */
-    private fun followLink(element: PsiElement, label: String): String? {
-        val target = documentationTarget(element)!!
+    private fun followLink(target: DocumentationTarget, label: String): String? {
         val html = computeHtml(target)
         val link = section(html, DocumentationMarkup.CLASS_DEFINITION).select("a").single { it.text() == label }
         val pointer = target.createPointer()
@@ -109,13 +108,10 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     /**
-     * Returns the documentation HTML shown after clicking the hyperlink labelled [label] within the documentation of
-     * the element the caret resolves to.
+     * Returns the documentation HTML shown after clicking the hyperlink labelled [label] within the documentation
+     * shown at the caret in [code].
      */
-    private fun followLinkAtCaret(code: String, label: String): String? {
-        myFixture.configureByText("test.td", code)
-        return followLink(myFixture.elementAtCaret, label)
-    }
+    private fun followLinkAtCaret(code: String, label: String): String? = followLink(targetAtCaret(code)!!, label)
 
     private fun assertNoContent(html: String?) {
         assertNotNull(html)
@@ -207,9 +203,8 @@ class DocumentationTest : BasePlatformTestCase() {
                 defvar other = val<caret>ue;
             """.trimIndent()
         )
-        val element = myFixture.elementAtCaret
         DumbModeTestUtils.runInDumbModeSynchronously(project) {
-            assertEquals("defvar value = op", definitionText(documentation(element)))
+            assertEquals("defvar value = op", definitionText(computeHtml(targetAtCaret())))
         }
     }
 
@@ -362,21 +357,18 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     fun `test multiclass documentation`() {
-        myFixture.configureByText(
-            "test.td", """
+        val html = docAtCaret(
+            """
                 multiclass Base<int x> {
                     def _b;
                 }
 
                 // Multiclass doc.
-                multiclass Mc<int x> : Base<x> {
+                multiclass M<caret>c<int x> : Base<x> {
                     def _a;
                 }
             """.trimIndent()
         )
-        val multiclass = PsiTreeUtil.findChildrenOfType(myFixture.file, TableGenMulticlassStatement::class.java)
-            .single { it.name == "Mc" }
-        val html = documentation(multiclass)
         assertDefinition(html, "multiclass Mc<int x> : Base<...>")
         assertContent(html, "Multiclass doc.")
     }
@@ -510,7 +502,7 @@ class DocumentationTest : BasePlatformTestCase() {
                 class Bar : F<caret>oo;
             """.trimIndent()
         )
-        val presentation = documentationTarget(myFixture.elementAtCaret)!!.computePresentation()
+        val presentation = targetAtCaret()!!.computePresentation()
         assertEquals("Foo", presentation.presentableText)
         assertNotNull(presentation.icon)
     }
@@ -522,15 +514,14 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     fun `test multiclass target presentation`() {
-        myFixture.configureByText(
-            "test.td", """
-                multiclass Mc {
+        val target = targetAtCaret(
+            """
+                multiclass M<caret>c {
                     def _a;
                 }
             """.trimIndent()
         )
-        val multiclass = PsiTreeUtil.findChildOfType(myFixture.file, TableGenMulticlassStatement::class.java)!!
-        val presentation = documentationTarget(multiclass)!!.computePresentation()
+        val presentation = target!!.computePresentation()
         assertEquals("Mc", presentation.presentableText)
         assertNotNull(presentation.icon)
     }
@@ -562,21 +553,19 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     fun `test multiclass parent links to its documentation`() {
-        myFixture.configureByText(
-            "test.td", """
+        val html = followLinkAtCaret(
+            """
                 // Base doc.
                 multiclass Base<int x> {
                     def _b;
                 }
 
-                multiclass Mc<int x> : Base<x> {
+                multiclass M<caret>c<int x> : Base<x> {
                     def _a;
                 }
-            """.trimIndent()
+            """.trimIndent(),
+            "Base"
         )
-        val multiclass = PsiTreeUtil.findChildrenOfType(myFixture.file, TableGenMulticlassStatement::class.java)
-            .single { it.name == "Mc" }
-        val html = followLink(multiclass, "Base")
         assertDefinition(html, "multiclass Base<int x>")
         assertContent(html, "Base doc.")
     }
@@ -699,16 +688,54 @@ class DocumentationTest : BasePlatformTestCase() {
     }
 
     fun `test unresolved and undocumented names are not linked`() {
-        myFixture.configureByText(
-            "test.td", """
-                class Foo<int x> : Unknown {
-                    int y = x;
-                }
-                defvar v = Foo<1>.<caret>y;
-            """.trimIndent()
-        )
-        assertEquals(listOf("Foo"), definitionLinks(documentation(myFixture.elementAtCaret)))
-        val foo = PsiTreeUtil.findChildOfType(myFixture.file, TableGenClassStatement::class.java)!!
-        assertEmpty(definitionLinks(documentation(foo)))
+        val code = """
+            class F{0}oo<int x> : Unknown {
+                int y = x;
+            }
+            defvar v = Foo<1>.{1}y;
+        """.trimIndent()
+        assertEquals(listOf("Foo"), definitionLinks(docAtCaret(code.replace("{0}", "").replace("{1}", "<caret>"))))
+        assertEmpty(definitionLinks(docAtCaret(code.replace("{0}", "<caret>").replace("{1}", ""))))
+    }
+
+    fun `test bang operator documentation`() {
+        val html = docAtCaret("defvar sum = !fo<caret>ldl(0, [1, 2], acc, i, !add(acc, i));")
+        assertDefinition(html, "!foldl(init, list, acc, var, expr)")
+        assertContent(html, "This operator performs a left-fold over the items in list.")
+    }
+
+    fun `test bang operator documentation behind operator`() {
+        assertDefinition(docAtCaret("defvar sum = !add<caret>(1, 2);"), "!add(a, b, ...)")
+    }
+
+    fun `test bang operator with several signatures`() {
+        val getdagop = docAtCaret("def ins;\ndefvar op = !getdag<caret>op((ins));")
+        assertDefinition(getdagop, "!getdagop(dag) !getdagop<type>(dag)")
+
+        // Each description is preceded by the signatures it is about.
+        val range = docAtCaret("defvar r = !ran<caret>ge(4);")
+        assertDefinition(range, "!range([start,] end[, step]) !range(list)")
+        assertContent(range, "!range(list) Equivalent to !range(0, !size(list)).")
+    }
+
+    fun `test unknown bang operator has no documentation`() {
+        assertNull(targetAtCaret("defvar r = !unk<caret>nown(4);"))
+    }
+
+    fun `test completion documents every bang operator`() {
+        myFixture.configureByText("test.td", "defvar r = !<caret>")
+        val lookups = myFixture.completeBasic()
+        assertSize(TableGenBangOperator.entries.size, lookups)
+        lookups.forEach { lookup ->
+            val target = IdeDocumentationTargetProvider.getInstance(project)
+                .documentationTargets(myFixture.editor, myFixture.file, lookup).singleOrNull()
+            assertNotNull("expected documentation of ${lookup.lookupString}", target)
+            val html = computeHtml(target)
+            assertTrue(
+                "expected a signature of ${lookup.lookupString} within:\n$html",
+                Regex(Regex.escape(lookup.lookupString) + "[<(]").containsMatchIn(definitionText(html))
+            )
+            assertFalse("expected a description of ${lookup.lookupString}", contentText(html).isBlank())
+        }
     }
 }

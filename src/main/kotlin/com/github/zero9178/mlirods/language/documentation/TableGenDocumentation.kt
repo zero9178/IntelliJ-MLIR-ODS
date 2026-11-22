@@ -284,7 +284,7 @@ private fun definition(element: PsiElement): Definition =
  * Appends [code] highlighted as TableGen. Unlike highlighting it as a whole, line breaks at the start and end of [code]
  * are kept.
  */
-private fun StringBuilder.appendHighlightedLines(project: Project, code: String) {
+internal fun StringBuilder.appendHighlightedLines(project: Project, code: String) {
     code.split('\n').forEachIndexed { index, line ->
         if (index > 0) append('\n')
         appendStyledSignatureFragment(project, TableGenLanguage.INSTANCE, line)

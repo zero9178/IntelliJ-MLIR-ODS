@@ -21,6 +21,8 @@
   documentation comments. The color can be changed in the TableGen color settings.
 - An unclosed block comment is reported as an error and, as in TableGen, extends to the end of the file.
 - A gutter icon next to a class declaration, e.g. `class Pred;`, navigates to the definition of the class.
+- Quick documentation of bang operators, also within completion, shows their signatures and description from the
+  TableGen Programmer's Reference.
 
 ### Changed
 
