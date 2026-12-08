@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-08
+
 ### Added
 
 - A `let` in the body of a class or `def` assigning to a field that the record does not have at that point, be it
@@ -17,7 +19,6 @@
   `!sort` shows their type, which is not written out at their definition.
 - Inlay hints show the type of a `defvar`, a `foreach` iterator and the variables of `!foreach`, `!foldl`, `!filter`
   and `!sort` in front of their name, unless it is obvious from a literal or class instantiation they are defined as.
-
 
 ### Fixed
 
@@ -345,7 +346,8 @@ items in the `Find usage` functionality confusing for users.
 
 - Support for using `tblgen-lsp-server` built as part of the opened CMake project
 
-[Unreleased]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.17.0...HEAD
+[Unreleased]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.18.0...HEAD
+[0.18.0]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/zero9178/IntelliJ-MLIR-ODS/compare/v0.14.0...v0.15.0
