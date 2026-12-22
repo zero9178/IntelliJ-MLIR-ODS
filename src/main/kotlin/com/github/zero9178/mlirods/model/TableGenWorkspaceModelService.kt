@@ -118,6 +118,15 @@ class TableGenWorkspaceModelService(private val project: Project, cs: CoroutineS
             }
         }
 
+        // Most graph changes, e.g. a directive being edited, leave the files with context as they are. Replacing the
+        // module regardless would change the project roots, making the IDE rescan them and drop the context of every
+        // editor on each such change.
+        val urls = ownFiles.mapTo(HashSet()) { it.url }
+        val currentUrls = workspaceModel.currentSnapshot.entities(ModuleEntity::class.java)
+            .filter { it.entitySource == TableGenEntitySource }
+            .flatMapTo(HashSet()) { module -> module.contentRoots.map { it.url.url } }
+        if (urls == currentUrls) return
+
         workspaceModel.update("Update TableGen content roots") { storage ->
             val roots = ownFiles.map { urlManager.getOrCreateFromUrl(it.url) }
 

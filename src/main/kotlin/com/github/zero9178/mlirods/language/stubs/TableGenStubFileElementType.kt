@@ -3,10 +3,14 @@ package com.github.zero9178.mlirods.language.stubs
 import com.github.zero9178.mlirods.language.TableGenLanguage
 import com.github.zero9178.mlirods.language.TableGenPreprocessingPsiBuilder
 import com.github.zero9178.mlirods.language.psi.TableGenFile
+import com.github.zero9178.mlirods.model.TableGenIncludeGraphService
+import com.github.zero9178.mlirods.model.TableGenPreprocessorInput
 import com.intellij.lang.ASTNode
 import com.intellij.lang.LanguageParserDefinitions
 import com.intellij.lang.PsiBuilderFactory
+import com.intellij.openapi.components.serviceOrNull
 import com.intellij.openapi.diagnostic.thisLogger
+import com.intellij.openapi.vfs.originalFileOrSelf
 import com.intellij.psi.ParsingDiagnostics
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -30,7 +34,7 @@ class TableGenStubFileElementType :
     }
 
     override fun getStubVersion(): Int {
-        return 37
+        return 38
     }
 
     override fun deserialize(
@@ -64,7 +68,12 @@ class TableGenStubFileElementType :
         val project = psi.project
         val languageForParser = getLanguageForParser(psi)
 
+        // The light file a file is parsed through for indexing stands for the file itself.
+        val file = psi.viewProvider.virtualFile.originalFileOrSelf()
+        val input = project.serviceOrNull<TableGenIncludeGraphService>()?.preprocessorInputOf(file)
+            ?: TableGenPreprocessorInput.EMPTY
         val builder = TableGenPreprocessingPsiBuilder(
+            input,
             PsiBuilderFactory.getInstance().createBuilder(
                 project, chameleon, null, languageForParser, chameleon.chars
             )

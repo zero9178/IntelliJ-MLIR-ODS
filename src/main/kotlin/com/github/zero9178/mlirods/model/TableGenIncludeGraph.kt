@@ -1,17 +1,15 @@
 package com.github.zero9178.mlirods.model
 
 import com.github.zero9178.mlirods.MyBundle
-import com.github.zero9178.mlirods.index.TableGenIncludeEntry
-import com.github.zero9178.mlirods.index.getIncludeEntries
+import com.github.zero9178.mlirods.index.TableGenPreprocessorDirective
+import com.github.zero9178.mlirods.index.TableGenPreprocessorDirective.*
+import com.github.zero9178.mlirods.index.getPreprocessorDirectives
 import com.github.zero9178.mlirods.language.isTableGenFile
 import com.github.zero9178.mlirods.language.isTableGenFileName
 import com.github.zero9178.mlirods.language.psi.TableGenFile
 import com.github.zero9178.mlirods.rethrowIfControlFlow
 import com.intellij.openapi.Disposable
-import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.application.backgroundWriteAction
-import com.intellij.openapi.application.readAction
-import com.intellij.openapi.application.readAndBackgroundWriteAction
+import com.intellij.openapi.application.*
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.logger
@@ -30,6 +28,7 @@ import com.intellij.platform.util.progress.reportProgressScope
 import com.intellij.psi.util.CachedValue
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
+import com.intellij.util.FileContentUtilCore
 import com.intellij.util.concurrency.annotations.RequiresReadLock
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
@@ -42,33 +41,6 @@ import java.lang.ref.WeakReference
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.collections.AbstractSet
-import kotlin.collections.Collection
-import kotlin.collections.HashMap
-import kotlin.collections.Iterator
-import kotlin.collections.List
-import kotlin.collections.Map
-import kotlin.collections.Set
-import kotlin.collections.asReversed
-import kotlin.collections.chunked
-import kotlin.collections.component1
-import kotlin.collections.component2
-import kotlin.collections.emptyList
-import kotlin.collections.emptySet
-import kotlin.collections.filterKeys
-import kotlin.collections.first
-import kotlin.collections.firstNotNullOfOrNull
-import kotlin.collections.forEach
-import kotlin.collections.isNotEmpty
-import kotlin.collections.last
-import kotlin.collections.listOf
-import kotlin.collections.map
-import kotlin.collections.mapNotNull
-import kotlin.collections.mapTo
-import kotlin.collections.mutableListOf
-import kotlin.collections.mutableSetOf
-import kotlin.collections.orEmpty
-import kotlin.collections.set
-import kotlin.collections.toSet
 
 /**
  * Maintains the include graph of all TableGen files reachable from the compile commands and exposes, per file, the
@@ -82,6 +54,8 @@ import kotlin.collections.toSet
  * position in the graph lives in the file's node, which is what keeps an update local – recomputing the edges of the
  * files that actually changed – and every query linear in the size of the graph at worst, with the result cached for as
  * long as the graph does not change.
+ *
+ * Every query only reads the current snapshot of the graph and never an index.
  */
 @Service(Service.Level.PROJECT)
 class TableGenIncludeGraphService(val project: Project, private val cs: CoroutineScope) : Disposable {
@@ -115,9 +89,9 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
      */
     internal data class IncludeEdge(
         /**
-         * The include directive this edge was created from.
+         * Index of the 'include' directive this edge was created from among all 'include' directives of the file.
          */
-        val entry: TableGenIncludeEntry,
+        val include: Int,
         /**
          * File the directive resolved to.
          */
@@ -133,16 +107,22 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
     internal class FileNode(val file: VirtualFile) {
 
         /**
-         * Files this file includes, in the lexical order of the directives they stem from. A file included more than
-         * once only yields a single edge as including it twice does not make it reachable twice.
+         * Files this file includes, one per 'include' directive that resolves, in lexical order. A file included more
+         * than once yields one edge per directive: which of them pastes it in depends on the branches the preprocessor
+         * takes, which is up to the expansion walking the edges.
          */
         var outgoing: List<IncludeEdge> = emptyList()
             private set
 
         /**
+         * Target of each edge of [outgoing], keyed by [IncludeEdge.include].
+         */
+        var outgoingByInclude: Map<Int, FileNode> = emptyMap()
+            private set
+
+        /**
          * Files including this file, keyed and therefore ordered by their url, so that walking the graph backwards is
-         * as deterministic as walking it forwards. A file can appear at most once as [outgoing] holds at most one edge
-         * per target.
+         * as deterministic as walking it forwards. A file appears once no matter how many of its edges target this one.
          */
         private val myIncoming = TreeMap<String, FileNode>()
 
@@ -161,12 +141,40 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
             private set
 
         /**
-         * Replaces the outgoing edges of this node with [edges], resolved against [paths], and mirrors the change into
-         * the incoming edges of the nodes involved. Returns whether the edges actually changed.
+         * Preprocessor directives of this file in lexical order, read along with [outgoing]. Empty for a file without a
+         * context, which no preprocessor ever reaches.
          */
-        fun setOutgoing(edges: List<IncludeEdge>, paths: List<VirtualFile>): Boolean {
+        var directives: List<TableGenPreprocessorDirective> = emptyList()
+            private set
+
+        /**
+         * Macros [directives] test with an '#ifdef' or '#ifndef' directive, the only ones making a difference to how
+         * the file is parsed.
+         */
+        var testedMacros: Set<String> = emptySet()
+            private set
+
+        /**
+         * Replaces the outgoing edges of this node with [edges], resolved against [paths], and its directives with
+         * [directives], and mirrors the change into the incoming edges of the nodes involved. Returns whether the edges
+         * or the directives actually changed.
+         */
+        fun setOutgoing(
+            edges: List<IncludeEdge>, paths: List<VirtualFile>, directives: List<TableGenPreprocessorDirective>
+        ): Boolean {
             includePaths = paths
-            if (outgoing == edges) return false
+            val directivesChanged = this.directives != directives
+            if (directivesChanged) {
+                this.directives = directives
+                testedMacros = directives.mapNotNullTo(HashSet()) {
+                    when (it) {
+                        is Ifdef -> it.name
+                        is Ifndef -> it.name
+                        else -> null
+                    }
+                }.ifEmpty { emptySet() }
+            }
+            if (outgoing == edges) return directivesChanged
 
             // 'FileNode' has identity equality, making this an identity set.
             val targets = edges.mapTo(mutableSetOf()) { it.node }
@@ -175,6 +183,7 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
             }
             edges.forEach { it.node.myIncoming[file.url] = this }
             outgoing = edges
+            outgoingByInclude = edges.associate { it.include to it.node }
             return true
         }
     }
@@ -223,7 +232,13 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
     // -----------------------------------------------------------------------------------------------------------------
 
     /**
-     * The order in which a root pastes the files it includes into itself, i.e. its depth-first expansion.
+     * The order in which a root pastes the files it includes into itself, i.e. its depth-first expansion, along with
+     * the [TableGenPreprocessorInput] of every file pasted in.
+     *
+     * Both are the result of running the preprocessor over the expansion the way TableGen does, which is why they are
+     * computed in the same traversal: an 'include' directive within a branch that is not taken pastes nothing in, so
+     * the order depends on the macros defined along the way just as much as the inputs do. A file only reachable
+     * through such directives is not part of the expansion at all.
      */
     internal class Expansion(root: FileNode) {
 
@@ -249,33 +264,108 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
          */
         private val myParents = mutableListOf<Int>()
 
+        /**
+         * Input of each file of [myOrder] whose input is not [TableGenPreprocessorInput.EMPTY].
+         */
+        private val myInputs = HashMap<VirtualFile, TableGenPreprocessorInput>()
+
         init {
-            class Frame(val node: FileNode, val position: Int, var next: Int = 0)
+            class Conditional(val parentActive: Boolean, var taken: Boolean) {
+                val active get() = parentActive && taken
+            }
+
+            class Frame(
+                val node: FileNode,
+                val position: Int,
+                /**
+                 * Key of the 'include' directive of the parent frame that pasted this file in within the parent's
+                 * [TableGenPreprocessorInput.definesAfterInclude], -1 for the root.
+                 */
+                val activeInclude: Int,
+                /**
+                 * Macros tested by the file that are defined before its first token.
+                 */
+                val entryDefines: Set<String>,
+            ) {
+                val conditionals = mutableListOf<Conditional>()
+                val afterInclude = HashMap<Int, Set<String>>()
+                var next = 0
+
+                /**
+                 * Number of 'include' directives processed so far, and how many of them were active.
+                 */
+                var includes = 0
+                var activeIncludes = 0
+
+                val active get() = conditionals.lastOrNull()?.active ?: true
+            }
+
+            val defines = HashSet<String>()
+
+            /**
+             * Returns the macros among [defines] that [node] tests. Only these are recorded in the inputs, which keeps
+             * the input of the many files not testing any macro at all [TableGenPreprocessorInput.EMPTY].
+             */
+            fun testedDefines(node: FileNode): Set<String> =
+                if (node.testedMacros.isEmpty()) emptySet() else defines.filterTo(HashSet()) { it in node.testedMacros }
 
             // Iterative rather than recursive as include chains are arbitrarily long.
             val stack = mutableListOf<Frame>()
 
-            fun enter(node: FileNode, parent: Int) {
+            fun enter(node: FileNode, parent: Int, activeInclude: Int) {
                 val position = myOrder.size
                 if (myPositions.putIfAbsent(node.file, position) != null) return
 
                 myOrder.add(node.file)
                 myEnds.add(position)
                 myParents.add(parent)
-                stack.add(Frame(node, position))
+                stack.add(Frame(node, position, activeInclude, testedDefines(node)))
             }
 
-            enter(root, -1)
+            enter(root, -1, -1)
             while (stack.isNotEmpty()) {
                 val frame = stack.last()
-                val edges = frame.node.outgoing
-                if (frame.next < edges.size) enter(edges[frame.next++].node, frame.position)
-                else {
+                val directives = frame.node.directives
+                if (frame.next >= directives.size) {
                     myEnds[frame.position] = myOrder.size
+                    val input = TableGenPreprocessorInput(frame.entryDefines, frame.afterInclude)
+                    if (input != TableGenPreprocessorInput.EMPTY) myInputs[frame.node.file] = input
                     stack.removeLast()
+
+                    // Whatever the file defined is defined once the directive pasting it in has been processed.
+                    stack.lastOrNull()?.let { parent ->
+                        val defined = testedDefines(parent.node)
+                        if (defined.isNotEmpty()) parent.afterInclude[frame.activeInclude] = defined
+                    }
+                    continue
+                }
+
+                val directive = directives[frame.next++]
+                val conditionals = frame.conditionals
+                when (directive) {
+                    is Define -> if (frame.active) defines.add(directive.name)
+                    is Ifdef -> conditionals.add(Conditional(frame.active, directive.name in defines))
+                    is Ifndef -> conditionals.add(Conditional(frame.active, directive.name !in defines))
+                    is Else -> conditionals.lastOrNull()?.let { it.taken = !it.taken }
+                    is Endif -> conditionals.removeLastOrNull()
+                    is Include -> {
+                        val include = frame.includes++
+                        if (!frame.active) continue
+
+                        val activeInclude = frame.activeIncludes++
+                        // A directive without an edge does not resolve and pastes nothing in. Neither does one
+                        // including a file pasted in before, which therefore defines nothing new either.
+                        val target = frame.node.outgoingByInclude[include] ?: continue
+                        enter(target, frame.position, activeInclude)
+                    }
                 }
             }
         }
+
+        /**
+         * Returns the input of [file], or [TableGenPreprocessorInput.EMPTY] if the expansion does not paste it in.
+         */
+        fun inputOf(file: VirtualFile): TableGenPreprocessorInput = myInputs[file] ?: TableGenPreprocessorInput.EMPTY
 
         fun fileAt(position: Int): VirtualFile = myOrder[position]
 
@@ -370,6 +460,16 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
     @RequiresReadLock
     private fun expansionOf(root: Root): Expansion =
         myExpansionCache.value.computeIfAbsent(root) { Expansion(it.node) }
+
+    /**
+     * Returns what the preprocessor of [vf] needs to know about the text surrounding it in its context, i.e. in the
+     * expansion of the root it derives its context from. A file without a context has nothing surrounding it.
+     */
+    @RequiresReadLock
+    fun preprocessorInputOf(vf: VirtualFile): TableGenPreprocessorInput {
+        val root = labeling[vf] ?: return TableGenPreprocessorInput.EMPTY
+        return expansionOf(root).inputOf(vf)
+    }
 
     /**
      * Returns the expansion of the root [rootFile] stands for, or `null` if [rootFile] is not a root (anymore).
@@ -548,9 +648,11 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
         is VFileCreateEvent -> event.isDirectory || event.file?.isTableGenFile == true
         is VFileCopyEvent -> event.file.isDirectory || event.findCreatedFile()?.isTableGenFile == true
         // A rename makes the file disappear under its old name and appear under its new one. The file carries its new
-        // name by now, leaving the old one to be judged by itself.
-        is VFilePropertyChangeEvent -> event.propertyName == VirtualFile.PROP_NAME && (event.file.isDirectory ||
-                event.file.isTableGenFile || (event.oldValue as String).isTableGenFileName)
+        // name by now, leaving the old one to be judged by itself. A "rename" to the same name is how a reparse is
+        // requested, see 'FileContentUtilCore.reparseFiles', and changes nothing about the file.
+        is VFilePropertyChangeEvent -> event.propertyName == VirtualFile.PROP_NAME &&
+                event.oldValue != event.newValue && (event.file.isDirectory || event.file.isTableGenFile ||
+                (event.oldValue as String).isTableGenFileName)
         // Deletions and moves. A moved file still exists, a deleted one does not and is only recognizable by the graph
         // having held it.
         else -> event.file?.let {
@@ -601,7 +703,49 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
             applyEdges(stale)
         }
 
+        reparseFilesWithChangedInput()
         gcNodes()
+    }
+
+    /**
+     * The [TableGenPreprocessorInput] of every file as of the last time it was made to be parsed with it, for every file
+     * whose input is not [TableGenPreprocessorInput.EMPTY]. Only accessed while holding [mySingleUpdateLock].
+     */
+    private val myAppliedInputs = HashMap<VirtualFile, TableGenPreprocessorInput>()
+
+    /**
+     * Value of [graphChangedModificationTracker] [myAppliedInputs] was last brought up to date with. The inputs are a
+     * function of the graph alone, so they cannot have changed as long as it has not. Only accessed while holding
+     * [mySingleUpdateLock].
+     */
+    private var myAppliedInputsGeneration = -1L
+
+    /**
+     * Makes every file whose [TableGenPreprocessorInput] changed since it was last parsed be parsed again, and its
+     * stubs be indexed again: the outcome of its preprocessor and therefore its syntax tree depends on the input.
+     */
+    private suspend fun reparseFilesWithChangedInput() {
+        val (generation, changed) = readAction {
+            val generation = graphChangedModificationTracker.modificationCount
+            if (generation == myAppliedInputsGeneration) return@readAction generation to emptyList()
+
+            generation to (getFilesWithContext() + myAppliedInputs.keys).mapNotNull { file ->
+                val input = preprocessorInputOf(file)
+                if (input == (myAppliedInputs[file] ?: TableGenPreprocessorInput.EMPTY)) null else file to input
+            }
+        }
+        myAppliedInputsGeneration = generation
+        if (changed.isEmpty()) return
+
+        changed.forEach { (file, input) ->
+            if (input == TableGenPreprocessorInput.EMPTY) myAppliedInputs.remove(file)
+            else myAppliedInputs[file] = input
+        }
+        // 'reparseFiles' takes the write lock itself, but by blocking the calling thread until it gets it. Taking it
+        // here first suspends instead, leaving the inner write action nothing to wait for.
+        backgroundWriteAction {
+            FileContentUtilCore.reparseFiles(changed.map { it.first }.filter { it.isValid })
+        }
     }
 
     /**
@@ -628,9 +772,9 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
      * Recomputes and applies the outgoing edges of every node of [stale].
      *
      * Resolving the includes of a file is by far the most expensive part of an update – it reads the file's directives
-     * off the include index and looks each of them up in the include paths – so it is done for a whole batch of files
-     * at once, in parallel and outside of any write action; only the resulting edges are then applied to the graph in
-     * a single write action per batch.
+     * off the preprocessor index and looks each 'include' up in the include paths – so it is done for a whole batch of
+     * files at once, in parallel and outside of any write action; only the resulting edges are then applied to the graph
+     * in a single write action per batch.
      */
     private suspend fun applyEdges(stale: List<Pair<FileNode, List<VirtualFile>>>) {
         val batches = stale.chunked(BATCH_SIZE)
@@ -646,7 +790,10 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
                         val resolved = readAction {
                             batch.mapNotNull { (node, paths) ->
                                 try {
-                                    Triple(node, paths, resolveIncludes(node, paths))
+                                    val directives =
+                                        if (paths.isEmpty() || !node.file.isValid || project.isDisposed) emptyList()
+                                        else getPreprocessorDirectives(project, node.file)
+                                    ResolvedNode(node, paths, resolveIncludes(directives, paths), directives)
                                 } catch (e: Throwable) {
                                     // Rethrow cancellations.
                                     rethrowIfControlFlow(e)
@@ -663,9 +810,9 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
 
                         backgroundWriteAction {
                             var changed = false
-                            resolved.forEach { (node, paths, includes) ->
-                                val edges = includes.map { (entry, file) -> IncludeEdge(entry, getOrCreate(file)) }
-                                if (node.setOutgoing(edges, paths)) changed = true
+                            resolved.forEach { (node, paths, includes, directives) ->
+                                val edges = includes.map { (include, file) -> IncludeEdge(include, getOrCreate(file)) }
+                                if (node.setOutgoing(edges, paths, directives)) changed = true
                             }
                             if (changed) graphGeneration.update { it + 1 }
                         }
@@ -675,19 +822,22 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
         }
     }
 
+    private data class ResolvedNode(
+        val node: FileNode,
+        val paths: List<VirtualFile>,
+        val includes: List<Pair<Int, VirtualFile>>,
+        val directives: List<TableGenPreprocessorDirective>,
+    )
+
     /**
-     * Resolves the 'include' directives of [node]'s file against [includePaths], dropping the ones that resolve to
-     * nothing and the ones that resolve to a file an earlier directive already includes.
+     * Resolves the 'include' directives among [directives] against [includePaths], dropping the ones that resolve to
+     * nothing. Each directive is identified by its index among the 'include' directives, see [IncludeEdge.include].
      */
     @RequiresReadLock
     private fun resolveIncludes(
-        node: FileNode, includePaths: List<VirtualFile>
-    ): List<Pair<TableGenIncludeEntry, VirtualFile>> {
-        val file = node.file
-        if (includePaths.isEmpty() || !file.isValid || project.isDisposed) return emptyList()
-
-        val seen = mutableSetOf<VirtualFile>()
-        return getIncludeEntries(project, file).mapNotNull { entry ->
+        directives: List<TableGenPreprocessorDirective>, includePaths: List<VirtualFile>
+    ): List<Pair<Int, VirtualFile>> {
+        return directives.filterIsInstance<Include>().withIndex().mapNotNull { (index, entry) ->
             val included = includePaths.firstNotNullOfOrNull { path ->
                 if (!path.isValid) return@firstNotNullOfOrNull null
 
@@ -697,10 +847,7 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
                 path.findFileByRelativePath(entry.suffix)?.takeIf { it.isTableGenFile }
             } ?: return@mapNotNull null
 
-            // Including a file more than once does not make it reachable twice; the earlier include always wins.
-            if (!seen.add(included)) return@mapNotNull null
-
-            entry to included
+            index to included
         }
     }
 
@@ -750,9 +897,9 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
         // Refresh the edges of a file if its contents change.
         //
         // Note that this deliberately listens for document and VFS changes rather than for Psi changes: a file's
-        // include directives are read off its document or off the include index, neither of which requires the file's
-        // Psi to be loaded. Psi change events are only ever fired for files whose Psi someone has parsed, so listening
-        // for those would miss every file the user has not opened.
+        // include directives are read off its document or off the preprocessor index, neither of which requires the
+        // file's Psi to be loaded. Psi change events are only ever fired for files whose Psi someone has parsed, so
+        // listening for those would miss every file the user has not opened.
         EditorFactory.getInstance().eventMulticaster.addDocumentListener(object : DocumentListener {
             override fun documentChanged(event: DocumentEvent) {
                 val vf = FileDocumentManager.getInstance().getFile(event.document) ?: return
