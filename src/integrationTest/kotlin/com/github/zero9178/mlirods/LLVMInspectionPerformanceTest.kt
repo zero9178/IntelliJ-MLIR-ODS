@@ -22,6 +22,7 @@ import java.lang.management.ManagementFactory
 import kotlin.io.path.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 @Remote("com.github.zero9178.mlirods.integration.ProjectOpener", plugin = TEST_PLUGIN_ID)
 private interface ProjectOpener {
@@ -39,6 +40,12 @@ private interface InspectionBenchmark {
     fun inspect(output: String): Long
 
     fun dropCaches()
+
+    fun retainedHeap(): Long
+
+    fun resetPeakHeap()
+
+    fun peakHeap(): Long
 }
 
 /**
@@ -92,11 +99,19 @@ class LLVMInspectionPerformanceTest {
         val loadAverage = ManagementFactory.getOperatingSystemMXBean().systemLoadAverage
         var filesWithContext = 0
         var tableGenFiles = 0
+        var indexing = 0L
+        var heapAfterIndexing = 0L
+        var peakHeap = 0L
+        var heapWithCaches = 0L
         var cold = 0L
         var cached = 0L
         val measured = mutableListOf<Long>()
         // An IDE without a user interface ignores the project given on its command line. It is opened explicitly.
         context.runIdeWithDriver(commandLine = ::startIdeWithoutProject, runTimeout = 60.minutes).useDriverAndCloseIde {
+            // Everything from opening the project until it is ready to be inspected: scanning and indexing the project,
+            // building the include graph and indexing again what the graph changes, e.g. the files whose preprocessor
+            // input it decides. The graph being polled once a second makes for a resolution of about a second.
+            val opening = TimeSource.Monotonic.markNow()
             assertTrue(service<ProjectOpener>().open(projectHome.pathString)) { "failed to open project" }
 
             val benchmark = service<InspectionBenchmark>(singleProject())
@@ -109,6 +124,10 @@ class LLVMInspectionPerformanceTest {
             }
             // The files of the graph have only become part of the project now if they were not already.
             benchmark.waitForSmartMode()
+            indexing = opening.elapsedNow().inWholeMilliseconds
+            println("Opening and indexing the project took $indexing ms")
+            // What the indices, the include graph and the IDE itself occupy before any code is analysed.
+            heapAfterIndexing = benchmark.retainedHeap()
 
             tableGenFiles = benchmark.getFileCount()
             fun inspect(name: String) = benchmark.inspect(reportDir.resolve("problems/$name.tsv").pathString).also {
@@ -123,10 +142,14 @@ class LLVMInspectionPerformanceTest {
             // The figure to compare between versions of the plugin: all code is analysed anew with the JVM warmed up.
             repeat(iterations) {
                 benchmark.dropCaches()
+                benchmark.resetPeakHeap()
                 measured += inspect("run${it + 1}")
+                peakHeap = maxOf(peakHeap, benchmark.peakHeap())
             }
             // Nothing has changed since the last run: what the caches of the plugin are worth.
             cached = inspect("cached")
+            // What the caches filled by analysing all code occupy on top of the heap after indexing.
+            heapWithCaches = benchmark.retainedHeap()
         }
 
         val problems = readProblems(reportDir.resolve("problems/run$iterations.tsv"))
@@ -135,6 +158,10 @@ class LLVMInspectionPerformanceTest {
             llvmCommit = projectHome.resolve("llvm-commit.txt").readText().trim(),
             files = tableGenFiles,
             filesWithContext = filesWithContext,
+            indexing = indexing,
+            heapAfterIndexing = heapAfterIndexing,
+            peakHeap = peakHeap,
+            heapWithCaches = heapWithCaches,
             cold = cold,
             measured = measured,
             cached = cached,

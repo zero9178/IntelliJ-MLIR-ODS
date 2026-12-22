@@ -52,6 +52,8 @@ document.getElementById("filter").addEventListener("input", event => {
 
 private fun Long.seconds() = "%.1f s".format(Locale.ROOT, this / 1000.0)
 
+private fun Long.mebibytes() = "${this / (1024 * 1024)} MiB"
+
 private fun row(tag: String, vararg cells: String) = HtmlChunk.tag("tr").children(cells.map { HtmlChunk.tag(tag).addText(it) })
 
 private fun Problem.toRow() = HtmlChunk.tag("tr").children(
@@ -70,6 +72,20 @@ class Summary(
     llvmCommit: String,
     private val files: Int,
     private val filesWithContext: Int,
+    /**
+     * Time from opening the project until it was ready to be inspected, i.e. until indexing, including the indexing
+     * caused by the include graph, had finished. Measured once per run of the IDE and therefore noisier than [measured].
+     */
+    private val indexing: Long,
+    /** Bytes of the heap retained once indexing had finished. */
+    private val heapAfterIndexing: Long,
+    /**
+     * Bytes of the heap in use at the peak of any of the [measured] runs. An upper bound, as the JVM only tracks the
+     * peak of each memory pool on its own.
+     */
+    private val peakHeap: Long,
+    /** Bytes of the heap retained after all code had been analysed, with the caches filled. */
+    private val heapWithCaches: Long,
     private val cold: Long,
     private val measured: List<Long>,
     private val cached: Long,
@@ -100,8 +116,9 @@ class Summary(
      * The one line worth remembering of a run.
      */
     override fun toString() = "TableGen inspections of LLVM in $ide: $files files ($filesWithContext with context), " +
-            "median ${median.seconds()} $spread over ${measured.size} runs, cold ${cold.seconds()}, " +
-            "cached ${cached.seconds()}, load average ${"%.1f".format(Locale.ROOT, loadAverage)}, $counts " +
+            "indexing ${indexing.seconds()}, median ${median.seconds()} $spread over ${measured.size} runs, " +
+            "cold ${cold.seconds()}, cached ${cached.seconds()}, heap after indexing ${heapAfterIndexing.mebibytes()}, " +
+            "peak heap ${peakHeap.mebibytes()}, heap with caches ${heapWithCaches.mebibytes()}, load average ${"%.1f".format(Locale.ROOT, loadAverage)}, $counts " +
             "(llvm/test: $testCounts)"
 
     private val title = "TableGen inspections of LLVM"
@@ -110,10 +127,14 @@ class Summary(
         row("td", "IDE", ide),
         row("td", "LLVM commit", llvmCommit),
         row("td", "TableGen files", "$files ($filesWithContext with context)"),
+        row("td", "Opening and indexing", indexing.seconds()),
         row("td", "Median", "${median.seconds()} $spread"),
         row("td", "Runs", measured.joinToString { it.seconds() }),
         row("td", "Cold", cold.seconds()),
         row("td", "Cached", cached.seconds()),
+        row("td", "Heap after indexing", heapAfterIndexing.mebibytes()),
+        row("td", "Peak heap while inspecting", peakHeap.mebibytes()),
+        row("td", "Heap with caches", heapWithCaches.mebibytes()),
         row("td", "Load average before the run", "%.1f".format(Locale.ROOT, loadAverage)),
         row("td", "Problems", counts),
         row("td", "Problems in llvm/test", testCounts),
