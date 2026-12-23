@@ -37,6 +37,8 @@ import com.intellij.psi.PsiManager
 import com.intellij.psi.search.FileTypeIndex
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.ProjectScope
+import java.lang.management.ManagementFactory
+import java.lang.management.MemoryType
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.Path
 import kotlin.io.path.createParentDirectories
@@ -211,4 +213,27 @@ class InspectionBenchmark(private val project: Project) {
         }
         System.gc()
     }
+
+    /**
+     * Returns the bytes of the heap still in use after a garbage collection, i.e. what the IDE retains.
+     */
+    fun retainedHeap(): Long {
+        System.gc()
+        return ManagementFactory.getMemoryMXBean().heapMemoryUsage.used
+    }
+
+    /**
+     * Starts measuring the peak usage of the heap anew, see [peakHeap].
+     */
+    fun resetPeakHeap() = heapPools().forEach { it.resetPeakUsage() }
+
+    /**
+     * Returns the bytes of the heap in use at its peak since the last call of [resetPeakHeap].
+     *
+     * The JVM tracks the peak of each memory pool on its own, e.g. the young and the old generation, which need not
+     * have peaked at the same time. Their sum is therefore an upper bound of the actual peak.
+     */
+    fun peakHeap(): Long = heapPools().sumOf { it.peakUsage.used }
+
+    private fun heapPools() = ManagementFactory.getMemoryPoolMXBeans().filter { it.type == MemoryType.HEAP }
 }
