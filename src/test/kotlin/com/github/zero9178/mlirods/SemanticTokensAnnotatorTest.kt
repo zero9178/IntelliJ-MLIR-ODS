@@ -41,10 +41,29 @@ class SemanticTokensAnnotatorTest : BasePlatformTestCase() {
         myFixture.configureByText(
             "test.td", """
             #ifdef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">FEATURE</text_attr>
-            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def A;</text_attr>
-            #else
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def A;
+            </text_attr>#else
             def B;
             #endif
+        """.trimIndent()
+        )
+        myFixture.checkHighlighting(false, true, false)
+    }
+
+    fun `test comments of branch not taken are skipped code`() {
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        myFixture.configureByText(
+            "test.td", """
+            #ifdef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">N</text_attr> // directive
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">// leading
+            /* block */
+            code
+            // trailing
+            </text_attr>#endif // directive
+            #ifdef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">N</text_attr>
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">// only a comment
+            </text_attr>#endif
         """.trimIndent()
         )
         myFixture.checkHighlighting(false, true, false)
@@ -61,11 +80,11 @@ class SemanticTokensAnnotatorTest : BasePlatformTestCase() {
             <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def B;
             #ifdef FEATURE
             def C;
-            #endif</text_attr>
             #endif
+            </text_attr>#endif
             #else
-            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def D;</text_attr>
-            #endif
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def D;
+            </text_attr>#endif
         """.trimIndent()
         )
         installCompileCommands(project, mapOf(main.virtualFile to IncludePaths(listOf(main.virtualFile.parent))))

@@ -8,7 +8,8 @@
     </option>
     <option name="TABLEGEN_SKIPPED_CODE">
         <value>
-            <option name="FOREGROUND" value="38492E"/>
+            <option name="EFFECT_TYPE" value="6"/>
+            <option name="EFFECT_COLOR" value="616161"/>
         </value>
     </option>
     <option name="TABLEGEN_NAMED_ARGUMENT">
