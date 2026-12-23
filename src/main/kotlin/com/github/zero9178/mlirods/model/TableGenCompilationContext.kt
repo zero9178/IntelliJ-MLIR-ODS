@@ -9,10 +9,10 @@ import com.intellij.util.concurrency.annotations.RequiresReadLock
 
 /**
  * The compilation context every cross-file lookup happens in: the expansion of one root of the include graph, i.e. the
- * order in which that root pastes every file it transitively includes into itself. What a reference resolves to, which
- * fields a record has, what a value evaluates to – all of it may differ between two roots pasting the same file in from
- * different places, which is why everything depending on it takes the context as a parameter and is cached per
- * context.
+ * order in which that root pastes the files its active 'include' directives name into itself. What a reference resolves
+ * to, which fields a record has, what a value evaluates to – all of it may differ between two roots pasting the same
+ * file in from different places, which is why everything depending on it takes the context as a parameter and is
+ * cached per context.
  *
  * Instances are values: two of them are equal if they stand for the same root, no matter where or when they were
  * obtained, so that results cached under one are found again under the other. They hold nothing derived from the graph

@@ -10,8 +10,10 @@ import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.application.impl.TestOnlyThreading
 import com.intellij.openapi.components.service
 import com.intellij.openapi.roots.ProjectFileIndex
+import com.intellij.openapi.roots.ProjectRootManager
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.backend.workspace.WorkspaceModel
 import com.intellij.platform.workspace.jps.entities.ModuleEntity
@@ -112,6 +114,27 @@ class WorkspaceModelTest : HeavyPlatformTestCase() {
         assertContainsElements(urls, rootB.url)
         assertDoesntContain(urls, rootA.url)
         assertDoesntContain(urls, included.url)
+    }
+
+    fun `test graph change keeping the files with context leaves the project roots alone`() {
+        val (includeDir, included) = createExternalDir("included.td", "class Included;")
+        val (_, root) = createExternalDir("root.td", "include \"included.td\"")
+
+        val update = workspaceUpdater()
+        val commands = mapOf(root to IncludePaths(listOf(includeDir)))
+        update(commands)
+        val urls = ourContentRootUrls()
+        val rootsModificationCount = ProjectRootManager.getInstance(project).modificationCount
+
+        // A new directive changes the graph, but not which files have a context. Changing the project roots anyway
+        // makes the IDE rescan them and every editor drop its context, on every edit of a directive.
+        WriteAction.runAndWait<Throwable> {
+            VfsUtil.saveText(included, "#define FEATURE\nclass Included;")
+        }
+        update(commands)
+
+        assertEquals(urls, ourContentRootUrls())
+        assertEquals(rootsModificationCount, ProjectRootManager.getInstance(project).modificationCount)
     }
 
     fun `test content roots are contributed without any workspace change following`() {

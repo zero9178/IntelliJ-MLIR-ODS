@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- A macro defined by `#define` now applies to every `#ifdef` and `#ifndef` directive following it in the text of the
+  compilation, as in TableGen: to those of the files included after it and to those of a file including the file
+  defining it. A file is parsed again whenever the macros defined around it in its compilation context change.
+- An `include` directive within a branch of `#ifdef`, `#ifndef` or `#else` that is not taken no longer makes the
+  included file visible.
+- Code within a branch of `#ifdef`, `#ifndef` or `#else` that is not taken now keeps its syntax highlighting and is
+  faded, as in C++ files in CLion. This includes the comments at the start and end of the branch.
+
 ## [0.18.0] - 2026-12-08
 
 ### Added

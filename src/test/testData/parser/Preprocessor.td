@@ -27,4 +27,15 @@ defvar s = "a"
 # "b";
 
 
+#ifdef NO // directive
+// leading
+/* block */
+code
+// trailing
+#endif // directive
+
+#ifdef NO
+// only a comment
+#endif
+
 #ifdef NO
