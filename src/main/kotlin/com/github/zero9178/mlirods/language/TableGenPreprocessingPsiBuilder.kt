@@ -4,6 +4,8 @@ import com.github.zero9178.mlirods.language.generated.TableGenTypes.*
 import com.github.zero9178.mlirods.model.TableGenPreprocessorInput
 import com.intellij.lang.LighterASTNode
 import com.intellij.lang.PsiBuilder
+import com.intellij.lang.WhitespacesAndCommentsBinder
+import com.intellij.lang.WhitespacesBinders
 import com.intellij.lang.impl.DelegateMarker
 import com.intellij.lang.impl.PsiBuilderAdapter
 import com.intellij.psi.TokenType
@@ -11,6 +13,17 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentSet
+
+/**
+ * Binds all comments to the element following them except for those on the line of the directive in front of it, which
+ * belong to the directive.
+ */
+private val AFTER_DIRECTIVE_LINE_BINDER = WhitespacesAndCommentsBinder { tokens, _, getter ->
+    val newline = tokens.indices.firstOrNull {
+        tokens[it] == TokenType.WHITE_SPACE && getter.get(it).contains('\n')
+    }
+    if (newline == null) tokens.size else newline + 1
+}
 
 /**
  * Special [PsiBuilder] which interprets Preprocessor directives when advancing the lexer.
@@ -94,7 +107,7 @@ class TableGenPreprocessingPsiBuilder(
 
                 HASHTAG_ENDIF -> {
                     if (level == 0) {
-                        marker.doneDirective(SKIPPED_CODE_BLOCK)
+                        marker.doneSkippedCodeBlock()
                         marker = super.mark()
                         super.advanceLexer()
                         marker.doneDirective(ENDIF_DIRECTIVE)
@@ -106,7 +119,7 @@ class TableGenPreprocessingPsiBuilder(
                 HASHTAG_ELSE -> {
                     if (level == 0 && allowElse) {
                         // Top level '#else' terminates the current skip and enables the next section to be included.
-                        marker.doneDirective(SKIPPED_CODE_BLOCK)
+                        marker.doneSkippedCodeBlock()
                         marker = super.mark()
                         super.advanceLexer()
                         marker.doneDirective(ELSE_DIRECTIVE)
@@ -123,6 +136,14 @@ class TableGenPreprocessingPsiBuilder(
     private fun PsiBuilder.Marker.doneDirective(type: IElementType) {
         done(type)
         addTrailingDirective(this)
+    }
+
+    /**
+     * Completes a skipped code block, making it span everything between the directives around it, including comments.
+     */
+    private fun PsiBuilder.Marker.doneSkippedCodeBlock() {
+        doneDirective(SKIPPED_CODE_BLOCK)
+        setCustomEdgeTokenBinders(AFTER_DIRECTIVE_LINE_BINDER, WhitespacesBinders.GREEDY_RIGHT_BINDER)
     }
 
     private fun PsiBuilder.Marker.errorDirective(message: String) {
