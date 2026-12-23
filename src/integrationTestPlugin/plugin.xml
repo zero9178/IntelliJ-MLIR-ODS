@@ -7,9 +7,4 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>com.github.zero9178.mlirods</depends>
-
-    <extensions defaultExtensionNs="com.github.zero9178.mlirods">
-        <compilationCommandsProvider
-                implementation="com.github.zero9178.mlirods.integration.ProjectFileCompilationCommandsProvider"/>
-    </extensions>
 </idea-plugin>

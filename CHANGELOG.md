@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- The settings page <kbd>Languages & Frameworks</kbd> > <kbd>TableGen</kbd> selects where the compilation commands of
+  TableGen files are obtained from. By default, this is detected automatically, with CMake projects working as before.
+- Projects opened in CLion from a compilation database use the `tablegen_compile_commands.yml` file next to their
+  `compile_commands.json`.
+- The path to a `tablegen_compile_commands.yml` file can be specified explicitly. This works in every IDE and for any
+  build system.
+
 ### Changed
 
 - A macro defined by `#define` now applies to every `#ifdef` and `#ifndef` directive following it in the text of the

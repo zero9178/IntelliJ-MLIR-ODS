@@ -20,7 +20,9 @@ Features:
   arguments.
 
 In CLion, includes are resolved using the `tablegen_compile_commands.yml` file of the active CMake profile, so files of
-the LLVM monorepo are analyzed with the same include paths that TableGen itself is invoked with.
+the LLVM monorepo are analyzed with the same include paths that TableGen itself is invoked with. For projects opened from a
+compilation database, the file is expected next to `compile_commands.json`. In any other project or IDE, specify the path
+to the file in <kbd>Settings</kbd> > <kbd>Languages & Frameworks</kbd> > <kbd>TableGen</kbd>.
 <!-- Plugin description end -->
 
 ## Installation

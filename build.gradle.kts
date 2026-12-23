@@ -42,8 +42,8 @@ repositories {
 // in their own source set as they run on JUnit 5 and must not see the IDE classes the unit tests compile against.
 val integrationTest: SourceSet = sourceSets.create("integrationTest")
 
-// Plugin installed next to this plugin into the IDEs run by the integration tests. It supplies this plugin with the
-// compilation commands of the project being tested, which makes the tests independent of CLion and CMake.
+// Plugin installed next to this plugin into the IDEs run by the integration tests. It gives the tests,
+// which run outside the IDE, access to this plugin.
 val integrationTestPlugin: SourceSet = sourceSets.create("integrationTestPlugin") {
     compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
 }
@@ -179,6 +179,8 @@ tasks {
             "idea.load.plugins.id",
             "com.github.zero9178.mlirods,intellij.libraries.misc.plugin,org.intellij.plugins.markdown"
         )
+        // Run by 'clionTest'.
+        exclude("com/github/zero9178/mlirods/clion/**")
     }
 
     fun generateParserTask(suffix: String = "", config: GenerateParserTask.() -> Unit = {}) =
@@ -221,6 +223,10 @@ tasks {
         extraSourceDirs += "src/main/stringLexer"
         targetRootOutputDir.set(file(extraSourceDirs.last()))
         pathToClass.set("com/github/zero9178/mlirods/highlighting/generated/TableGenStringLexer.java")
+    }
+
+    check {
+        dependsOn("clionTest")
     }
 
     compileKotlin {
@@ -269,6 +275,24 @@ val prepareIntegrationTestProject = tasks.register<Sync>("prepareIntegrationTest
 }
 
 intellijPlatformTesting {
+    testIde {
+        // Tests of the integration with the build systems of CLion. Which plugins are loaded applies to the whole test
+        // IDE, so these need a task of their own.
+        register("clionTest") {
+            task {
+                group = "verification"
+                include("com/github/zero9178/mlirods/clion/**")
+                // The test framework is only added to the default test task otherwise.
+                classpath += configurations["intellijPlatformTestDependencies"]
+                systemProperty(
+                    "idea.load.plugins.id",
+                    "com.github.zero9178.mlirods,intellij.libraries.misc.plugin,com.intellij.nativeDebug," +
+                            "com.intellij.clion,com.intellij.cmake,com.intellij.clion-compdb"
+                )
+            }
+        }
+    }
+
     testIdeUi {
         // Not part of 'check': the tests download the IDE they are run in.
         register("integrationTest") {
@@ -308,23 +332,6 @@ intellijPlatformTesting {
     }
 
     runIde {
-        register("runIdeForUiTests") {
-            task {
-                jvmArgumentProviders += CommandLineArgumentProvider {
-                    listOf(
-                        "-Drobot-server.port=8082",
-                        "-Dide.mac.message.dialogs.as.sheets=false",
-                        "-Djb.privacy.policy.text=<!--999.999-->",
-                        "-Djb.consents.confirmation.enabled=false",
-                    )
-                }
-            }
-
-            plugins {
-                robotServerPlugin()
-            }
-        }
-
         register("runIU") {
             type = IntelliJPlatformType.IntellijIdeaUltimate
             version = providers.gradleProperty("platformVersion")

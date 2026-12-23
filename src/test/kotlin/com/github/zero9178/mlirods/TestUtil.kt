@@ -96,10 +96,13 @@ fun UsefulTestCase.installCompileCommands(
  * of waiting for the graph to have caught up with changes made to files in the meantime.
  */
 fun UsefulTestCase.compileCommandsUpdater(project: Project): (Map<VirtualFile, IncludePaths>) -> Unit {
-    val flow = MutableSharedFlow<CompilationCommandsState>()
+    // The provider only becomes active asynchronously, so keep the latest state for when it does.
+    val flow = MutableSharedFlow<CompilationCommandsState>(replay = 1)
     ExtensionTestUtil.maskExtensions(
         getCompilationCommandsEP(),
         listOf(object : TableGenCompilationCommandsProvider {
+            override val id = "test"
+            override val displayName = "Test"
             override fun getCompilationCommandsFlow(project: Project): Flow<CompilationCommandsState> = flow
         }),
         testRootDisposable,

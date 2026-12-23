@@ -1,6 +1,7 @@
 <idea-plugin>
     <extensions defaultExtensionNs="com.github.zero9178.mlirods">
         <compilationCommandsProvider
+                id="cmake" order="first"
                 implementation="com.github.zero9178.mlirods.clion.CMakeTableGenCompilationCommandsProvider"/>
     </extensions>
     <projectListeners>

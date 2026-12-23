@@ -4,30 +4,18 @@ import com.intellij.driver.client.Remote
 import com.intellij.driver.client.service
 import com.intellij.driver.sdk.singleProject
 import com.intellij.driver.sdk.waitFor
-import com.intellij.ide.starter.di.di
 import com.intellij.ide.starter.driver.engine.runIdeWithDriver
 import com.intellij.ide.starter.models.IdeInfo
-import com.intellij.ide.starter.models.TestCase
-import com.intellij.ide.starter.path.GlobalPaths
-import com.intellij.ide.starter.project.LocalProjectInfo
-import com.intellij.ide.starter.runner.Starter
 import com.intellij.ide.starter.runner.startIdeWithoutProject
 import com.intellij.tools.ide.starter.product.idea.ultimate.IdeaUltimate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.kodein.di.DI
-import org.kodein.di.bindSingleton
 import java.lang.management.ManagementFactory
 import kotlin.io.path.*
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
-
-@Remote("com.github.zero9178.mlirods.integration.ProjectOpener", plugin = TEST_PLUGIN_ID)
-private interface ProjectOpener {
-    fun open(path: String): Boolean
-}
 
 @Remote("com.github.zero9178.mlirods.integration.InspectionBenchmark", plugin = TEST_PLUGIN_ID)
 private interface InspectionBenchmark {
@@ -53,25 +41,10 @@ private interface InspectionBenchmark {
  *
  * The project inspected is 'testData/llvm-project': a copy of all TableGen files of LLVM together with the compilation
  * commands CMake generated for them when configured with clang, flang and MLIR enabled. A plugin only installed by
- * these tests (see the 'integrationTestPlugin' source set) supplies the compilation commands to the plugin in place of
- * CMake and runs the inspections.
+ * these tests (see the 'integrationTestPlugin' source set) selects the file containing these and runs the inspections.
  */
 @OptIn(ExperimentalPathApi::class)
 class LLVMInspectionPerformanceTest {
-
-    companion object {
-        init {
-            // The framework places the IDE and everything a run produces below a directory called 'out' within the
-            // directory given here. It defaults to the root of the repository, where the IDE this plugin is developed
-            // in would go on to index all of it.
-            di = DI {
-                extend(di)
-                bindSingleton<GlobalPaths>(overrides = true) {
-                    object : GlobalPaths(Path(System.getProperty("integration.test.dir"))) {}
-                }
-            }
-        }
-    }
 
     @Test
     fun inspectAllTableGenFiles() {
@@ -79,15 +52,8 @@ class LLVMInspectionPerformanceTest {
         // Do not let a previous run have an effect on this one.
         projectHome.resolve(".idea").deleteRecursively()
 
-        val testCase = TestCase(IdeInfo.IdeaUltimate, LocalProjectInfo(projectHome))
-            .withVersion(System.getProperty("platform.version"))
-        val context = Starter.newContext("inspectAllTableGenFiles", testCase).apply {
-            pluginConfigurator.installPluginFromPath(Path(System.getProperty("path.to.build.plugin")))
-            pluginConfigurator.installPluginFromDir(Path(System.getProperty("integration.test.plugin")))
-            addProjectToTrustedLocations()
+        val context = newIdeContext("inspectAllTableGenFiles", IdeInfo.IdeaUltimate, projectHome).apply {
             setMemorySize(8192)
-            // Without any user interface by default. Showing it is of use when debugging the test.
-            if (System.getProperty("integration.test.headless").toBoolean()) applyVMOptionsPatch { inHeadlessMode() }
         }
 
         val reportDir = Path(System.getProperty("integration.test.report.dir"))
@@ -113,6 +79,8 @@ class LLVMInspectionPerformanceTest {
             // input it decides. The graph being polled once a second makes for a resolution of about a second.
             val opening = TimeSource.Monotonic.markNow()
             assertTrue(service<ProjectOpener>().open(projectHome.pathString)) { "failed to open project" }
+            service<CompilationCommandsAccess>(singleProject())
+                .useFile(projectHome.resolve("tablegen_compile_commands.yml").pathString)
 
             val benchmark = service<InspectionBenchmark>(singleProject())
             benchmark.waitForSmartMode()

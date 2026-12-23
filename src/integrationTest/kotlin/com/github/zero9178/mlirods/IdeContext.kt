@@ -1,0 +1,61 @@
+package com.github.zero9178.mlirods
+
+import com.intellij.driver.client.Remote
+import com.intellij.ide.starter.di.di
+import com.intellij.ide.starter.ide.IDETestContext
+import com.intellij.ide.starter.models.IdeInfo
+import com.intellij.ide.starter.models.TestCase
+import com.intellij.ide.starter.path.GlobalPaths
+import com.intellij.ide.starter.project.LocalProjectInfo
+import com.intellij.ide.starter.runner.Starter
+import com.intellij.openapi.util.SystemInfo
+import org.kodein.di.DI
+import org.kodein.di.bindSingleton
+import java.nio.file.Path
+import kotlin.io.path.Path
+
+@Remote("com.github.zero9178.mlirods.integration.ProjectOpener", plugin = TEST_PLUGIN_ID)
+internal interface ProjectOpener {
+    fun open(path: String): Boolean
+}
+
+@Remote("com.github.zero9178.mlirods.integration.CompilationCommandsAccess", plugin = TEST_PLUGIN_ID)
+internal interface CompilationCommandsAccess {
+    fun useFile(path: String)
+
+    fun getIncludePaths(path: String): String
+}
+
+private val initializePaths by lazy {
+    // The framework places the IDE and everything a run produces below a directory called 'out' within the directory
+    // given here. It defaults to the root of the repository, where the IDE this plugin is developed in would go on to
+    // index all of it.
+    di = DI {
+        extend(di)
+        bindSingleton<GlobalPaths>(overrides = true) {
+            object : GlobalPaths(Path(System.getProperty("integration.test.dir"))) {}
+        }
+    }
+}
+
+/**
+ * Returns the context to run [ide] with this plugin, and the one supporting the tests, installed. [name] identifies the
+ * test and [projectHome] is the directory of the project it is going to open.
+ *
+ * Tests interacting with the user interface have to set [needsUi]. These require a display, with the framework using
+ * 'xvfb-run' if there is none.
+ */
+internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, needsUi: Boolean = false): IDETestContext {
+    initializePaths
+    val testCase = TestCase(ide, LocalProjectInfo(projectHome)).withVersion(System.getProperty("platform.version"))
+    return Starter.newContext(name, testCase).apply {
+        pluginConfigurator.installPluginFromPath(Path(System.getProperty("path.to.build.plugin")))
+        pluginConfigurator.installPluginFromDir(Path(System.getProperty("integration.test.plugin")))
+        addProjectToTrustedLocations()
+        // Without any user interface by default. Showing it is of use when debugging the test.
+        if (!needsUi && System.getProperty("integration.test.headless").toBoolean())
+            applyVMOptionsPatch { inHeadlessMode() }
+        // Wayland does not let the framework click on anything.
+        if (needsUi && SystemInfo.isLinux) applyVMOptionsPatch { addSystemProperty("awt.toolkit.name", "XToolkit") }
+    }
+}
