@@ -16,8 +16,8 @@ import com.intellij.util.concurrency.annotations.RequiresReadLock
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Where a file sits within the expansion of a root, i.e. within the order in which that root pastes every file it
- * transitively includes into itself.
+ * Where a file sits within the expansion of a root, i.e. within the order in which that root pastes the files its
+ * active 'include' directives name into itself.
  *
  * Neither this class nor the graph knows about anything smaller than a file: wherever an answer depends on where within
  * a file something is, it is given in terms of the 'include' directive the position has to be compared with, see

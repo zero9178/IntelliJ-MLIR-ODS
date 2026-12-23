@@ -1,6 +1,7 @@
 package com.github.zero9178.mlirods.language
 
 import com.github.zero9178.mlirods.language.generated.TableGenTypes.*
+import com.github.zero9178.mlirods.model.TableGenPreprocessorInput
 import com.intellij.lang.LighterASTNode
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.impl.DelegateMarker
@@ -9,18 +10,35 @@ import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.tree.IFileElementType
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentSetOf
+import kotlinx.collections.immutable.toPersistentSet
 
 /**
  * Special [PsiBuilder] which interprets Preprocessor directives when advancing the lexer.
  * Corresponding Psi elements are built and inserted for every Preprocessor directive.
  *
+ * Macros defined outside the file, i.e. before it or by the files it includes, are given by [myInput], making the
+ * outcome depend on the context the file is parsed in.
+ *
+ * [delegate] must parse a whole file, never just a part of it: the builder starts out in the state [myInput] describes
+ * for the beginning of the file, with no directive processed yet. This holds as long as files are the only elements
+ * parsed through this builder, i.e. as long as no lazily reparsed element of a file uses it.
+ *
  * Directives following a token are interpreted while advancing past that token, i.e. while the markers of the elements
  * ending with that token are still open. Markers returned by this builder therefore complete before these trailing
  * directives, placing the directives within the innermost element that also contains the next token.
  */
-class TableGenPreprocessingPsiBuilder(delegate: PsiBuilder) : PsiBuilderAdapter(delegate) {
-    private var myDefines = persistentSetOf<String>()
+class TableGenPreprocessingPsiBuilder(
+    private val myInput: TableGenPreprocessorInput,
+    delegate: PsiBuilder,
+) : PsiBuilderAdapter(delegate) {
+    private var myDefines = myInput.defines.toPersistentSet()
+
+    /**
+     * Number of 'include' directives processed so far, i.e. the key of the next one within
+     * [TableGenPreprocessorInput.definesAfterInclude]. Starting at 0 relies on the builder parsing a whole file: parsing
+     * from the middle of one would have to start at the number of directives preceding that point instead.
+     */
+    private var myIncludes = 0
     private var myFirst = true
 
     private enum class State {
@@ -216,6 +234,7 @@ class TableGenPreprocessingPsiBuilder(delegate: PsiBuilder) : PsiBuilderAdapter(
                     }
                     super.advanceLexer()
 
+                    myInput.definesAfterInclude[myIncludes++]?.let { myDefines = myDefines.addingAll(it) }
                     marker.doneDirective(INCLUDE_DIRECTIVE)
                     continue
                 }

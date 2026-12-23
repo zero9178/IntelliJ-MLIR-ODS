@@ -3,16 +3,13 @@ package com.github.zero9178.mlirods
 import com.github.zero9178.mlirods.language.generated.psi.*
 import com.github.zero9178.mlirods.language.psi.TableGenClassReference
 import com.github.zero9178.mlirods.model.IncludePaths
-import com.github.zero9178.mlirods.model.TableGenIncludeGraphService
 import com.github.zero9178.mlirods.model.TableGenCompilationContext
+import com.github.zero9178.mlirods.model.TableGenIncludeGraphService
 import com.intellij.openapi.application.runWriteAction
-import com.intellij.openapi.components.service
 import com.intellij.openapi.command.WriteCommandAction
-import com.intellij.psi.PsiDocumentManager
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiPolyVariantReference
-import com.intellij.psi.PsiReference
+import com.intellij.openapi.components.service
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.psi.*
 import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.utils.vfs.deleteRecursively
@@ -1202,7 +1199,9 @@ class ReferenceTest : BasePlatformTestCase() {
     }
 
     fun `test top-level let after adding record to its body`() {
-        val names = { reference: PsiReference? -> reference.resolveAll().map { it.parentOfType<TableGenClassStatement>()?.name } }
+        val names = { reference: PsiReference? ->
+            reference.resolveAll().map { it.parentOfType<TableGenClassStatement>()?.name }
+        }
         val reference = referenceAcrossFiles(
             "test.td" to """
                 class C { int x; }
@@ -1312,6 +1311,253 @@ class ReferenceTest : BasePlatformTestCase() {
             "root.td" to """
                 include "define.td"
                 include "test.td"
+            """
+        )
+    )
+
+    fun `test def in ifdef branch taken through define in include`() {
+        val def = assertInstanceOf(
+            resolveAcrossFiles(
+                "config.td" to "#define FEATURE",
+                "main.td" to """
+                    include "config.td"
+                    #ifdef FEATURE
+                    def A { int v = 1; }
+                    #else
+                    def A { int v = 2; }
+                    #endif
+                    defvar x = <caret>A;
+                """
+            ), TableGenDefStatement::class.java
+        )
+        assertEquals("main.td", def.containingFile.name)
+        assertEquals("def A { int v = 1; }", def.text)
+    }
+
+    fun `test def in ifdef branch not taken without define`() = assertNull(
+        resolveAcrossFiles(
+            "main.td" to """
+                #ifdef FEATURE
+                def A;
+                #endif
+                defvar x = <caret>A;
+            """
+        )
+    )
+
+    fun `test def in else branch not taken through define in include`() = assertNull(
+        resolveAcrossFiles(
+            "config.td" to "#define FEATURE",
+            "main.td" to """
+                include "config.td"
+                #ifdef FEATURE
+                def A;
+                #else
+                def B;
+                #endif
+                defvar x = <caret>B;
+            """
+        )
+    )
+
+    fun `test define in include does not take branch preceding the include`() = assertNull(
+        resolveAcrossFiles(
+            "config.td" to "#define FEATURE",
+            "main.td" to """
+                #ifdef FEATURE
+                def A;
+                #endif
+                include "config.td"
+                defvar x = <caret>A;
+            """
+        )
+    )
+
+    fun `test define in branch not taken does not define`() = assertNull(
+        resolveAcrossFiles(
+            "main.td" to """
+                #ifdef OTHER
+                #define FEATURE
+                #endif
+                #ifdef FEATURE
+                def A;
+                #endif
+                defvar x = <caret>A;
+            """
+        )
+    )
+
+    fun `test def in branch of included file taken through define of includer`() {
+        val def = assertInstanceOf(
+            resolveAcrossFiles(
+                "lib.td" to """
+                    #ifdef FEATURE
+                    def A { int v = 1; }
+                    #else
+                    def A { int v = 2; }
+                    #endif
+                """,
+                "main.td" to """
+                    #define FEATURE
+                    include "lib.td"
+                    defvar x = <caret>A;
+                """
+            ), TableGenDefStatement::class.java
+        )
+        assertEquals("lib.td", def.containingFile.name)
+        assertEquals("def A { int v = 1; }", def.text)
+    }
+
+    fun `test field of base class in branch not taken`() = assertNull(
+        resolveAcrossFiles(
+            "config.td" to "#define FEATURE",
+            "main.td" to """
+                include "config.td"
+                class P;
+                class D1 { int a = 0; }
+                class D2 { int b = 0; }
+                class P2;
+                def X : P,
+                #ifdef FEATURE
+                  D1,
+                #else
+                  D2,
+                #endif
+                  P2;
+                defvar y = X.<caret>b;
+            """
+        )
+    )
+
+    fun `test field of base class in branch taken`() = assertInstanceOf(
+        resolveAcrossFiles(
+            "config.td" to "#define FEATURE",
+            "main.td" to """
+                include "config.td"
+                class P;
+                class D1 { int a = 0; }
+                class D2 { int b = 0; }
+                class P2;
+                def X : P,
+                #ifdef FEATURE
+                  D1,
+                #else
+                  D2,
+                #endif
+                  P2;
+                defvar y = X.<caret>a;
+            """
+        ), TableGenFieldBodyItem::class.java
+    )
+
+    fun `test field in body resolves to the one of the branch taken`() {
+        val files = arrayOf(
+            "config.td" to "#define FEATURE",
+            "main.td" to """
+                include "config.td"
+                def X {
+                #ifdef FEATURE
+                  int a = 0;
+                #else
+                  int a = 1;
+                #endif
+                  int b = <caret>a;
+                }
+            """
+        )
+        val field = assertInstanceOf(resolveAcrossFiles(*files), TableGenFieldBodyItem::class.java)
+        assertEquals("int a = 0;", field.text)
+    }
+
+    fun `test field in body resolves to the one of the else branch without define`() {
+        val field = assertInstanceOf(
+            resolveAcrossFiles(
+                "main.td" to """
+                    def X {
+                    #ifdef FEATURE
+                      int a = 0;
+                    #else
+                      int a = 1;
+                    #endif
+                      int b = <caret>a;
+                    }
+                """
+            ), TableGenFieldBodyItem::class.java
+        )
+        assertEquals("int a = 1;", field.text)
+    }
+
+    fun `test def in ifdef branch stays taken while typing before the include defining it`() {
+        myFixture.createFile("config.td", "#define FEATURE")
+        val main = myFixture.createFile(
+            "main.td", """
+                include "config.td"
+                #ifdef FEATURE
+                def A;
+                #endif
+                defvar x = A;
+            """.trimIndent()
+        )
+        installCompileCommands(project, mapOf(main to IncludePaths(listOf(main.parent))))
+
+        // Configured once only: configuring the file again would write it to disk while the edit below is unsaved.
+        myFixture.configureFromExistingVirtualFile(main)
+        fun resolve() = myFixture.file.findReferenceAt(myFixture.file.text.lastIndexOf("A;"))?.resolve()
+        assertEquals("def A;", resolve()?.text)
+
+        // Moving the directives within the file changes nothing about what they do, neither before the include graph
+        // caught up with the edit nor after.
+        WriteCommandAction.runWriteCommandAction(project) {
+            val document = myFixture.editor.document
+            document.insertString(0, "// edit\n")
+            PsiDocumentManager.getInstance(project).commitDocument(document)
+        }
+        assertEquals("def A;", resolve()?.text)
+        awaitIncludeGraph(project)
+        assertEquals("def A;", resolve()?.text)
+    }
+
+    fun `test def in file included only from branch not taken`() = assertNull(
+        resolveAcrossFiles(
+            "lib.td" to "def A;",
+            "a.td" to """
+                #ifdef FEATURE
+                include "lib.td"
+                #endif
+            """,
+            "main.td" to """
+                include "a.td"
+                defvar x = <caret>A;
+            """
+        )
+    )
+
+    fun `test file included in both branches is pasted in by the branch taken`() = assertResolvesToFile(
+        "lib.td", resolveAcrossFiles(
+            "lib.td" to "def A;",
+            "main.td" to """
+                #ifdef FEATURE
+                include "lib.td"
+                #else
+                include "lib.td"
+                #endif
+                defvar x = <caret>A;
+            """
+        )
+    )
+
+    fun `test file included from branch not taken is pasted in by the later include`() = assertNull(
+        resolveAcrossFiles(
+            "lib.td" to "def A;",
+            "a.td" to """
+                #ifdef FEATURE
+                include "lib.td"
+                #endif
+            """,
+            "main.td" to """
+                include "a.td"
+                defvar x = <caret>A;
+                include "lib.td"
             """
         )
     )
@@ -1513,11 +1759,41 @@ class ReferenceTest : BasePlatformTestCase() {
         assertResolvesToFile("b.td", reference.resolve())
     }
 
+    fun `test def in ifdef branch taken once define is added to include`() {
+        val config = myFixture.createFile("config.td", "")
+        val main = myFixture.createFile(
+            "main.td", """
+                include "config.td"
+                #ifdef FEATURE
+                def A;
+                #endif
+                defvar x = A;
+            """.trimIndent()
+        )
+        installCompileCommands(project, mapOf(main to IncludePaths(listOf(main.parent))))
+
+        fun resolve(): PsiElement? {
+            myFixture.configureFromExistingVirtualFile(main)
+            return myFixture.file.findReferenceAt(myFixture.file.text.lastIndexOf("A;"))?.resolve()
+        }
+        assertNull(resolve())
+
+        WriteCommandAction.runWriteCommandAction(project) {
+            val document = FileDocumentManager.getInstance().getDocument(config)!!
+            document.setText("#define FEATURE")
+            PsiDocumentManager.getInstance(project).commitDocument(document)
+        }
+        awaitIncludeGraph(project)
+        // The syntax tree has to agree with the stubs the reference resolves through.
+        assertEquals("def A;", resolve()?.text)
+    }
+
     /**
      * Creates [files], given as pairs of name and content with the root of the compilation being last, and returns what
      * the reference at the caret resolves to.
      */
-    private fun resolveAcrossFiles(vararg files: Pair<String, String>): PsiElement? = referenceAcrossFiles(*files)?.resolve()
+    private fun resolveAcrossFiles(vararg files: Pair<String, String>): PsiElement? =
+        referenceAcrossFiles(*files)?.resolve()
 
     /**
      * Like [resolveAcrossFiles] for a reference resolving to any number of elements.

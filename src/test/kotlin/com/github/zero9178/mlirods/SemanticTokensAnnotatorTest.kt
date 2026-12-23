@@ -1,5 +1,6 @@
 package com.github.zero9178.mlirods
 
+import com.github.zero9178.mlirods.model.IncludePaths
 import com.intellij.testFramework.IndexingTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
@@ -31,6 +32,45 @@ class SemanticTokensAnnotatorTest : BasePlatformTestCase() {
             }
         """.trimIndent()
         )
+        myFixture.checkHighlighting(false, true, false)
+    }
+
+    fun `test branch not taken is skipped code`() {
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        myFixture.configureByText(
+            "test.td", """
+            #ifdef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">FEATURE</text_attr>
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def A;</text_attr>
+            #else
+            def B;
+            #endif
+        """.trimIndent()
+        )
+        myFixture.checkHighlighting(false, true, false)
+    }
+
+    fun `test branch not taken through define in include is skipped code`() {
+        myFixture.addFileToProject("config.td", "#define FEATURE")
+        val main = myFixture.configureByText(
+            "test.td", """
+            include "config.td"
+            #ifdef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">FEATURE</text_attr>
+            def A;
+            #ifndef <text_attr textAttributesKey="TABLEGEN_PREPROCESSOR_MACRO_NAME">FEATURE</text_attr>
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def B;
+            #ifdef FEATURE
+            def C;
+            #endif</text_attr>
+            #endif
+            #else
+            <text_attr textAttributesKey="TABLEGEN_SKIPPED_CODE">def D;</text_attr>
+            #endif
+        """.trimIndent()
+        )
+        installCompileCommands(project, mapOf(main.virtualFile to IncludePaths(listOf(main.virtualFile.parent))))
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
         myFixture.checkHighlighting(false, true, false)
     }
 
