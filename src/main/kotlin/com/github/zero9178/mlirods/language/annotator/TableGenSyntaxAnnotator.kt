@@ -9,6 +9,7 @@ import com.github.zero9178.mlirods.language.generated.psi.TableGenForeachStateme
 import com.github.zero9178.mlirods.language.generated.psi.TableGenIfStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenMulticlassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenSwitchOperatorValueNode
+import com.github.zero9178.mlirods.language.psi.TableGenBlockComment
 import com.github.zero9178.mlirods.language.psi.TableGenTypeArgument
 import com.github.zero9178.mlirods.language.psi.impl.LetMode
 import com.github.zero9178.mlirods.language.psi.impl.TableGenAbstractLetItem
@@ -22,6 +23,13 @@ import com.intellij.psi.util.parentOfType
 import com.intellij.psi.util.startOffset
 
 private val ANNOTATIONS = arrayOf(
+    addAnnotationFor { element: TableGenBlockComment, holder ->
+        if (element.isClosed) return@addAnnotationFor
+
+        // Only flag the opening, not the whole remainder of the file that the comment extends over.
+        holder.newAnnotation(HighlightSeverity.ERROR, MyBundle.message("tableGen.syntax.unterminatedComment"))
+            .range(element.openingDelimiterRange).create()
+    },
     addAnnotationFor { element: TableGenBangOperatorValueNode, holder ->
         val operator = element.operator
         if (operator == null) {

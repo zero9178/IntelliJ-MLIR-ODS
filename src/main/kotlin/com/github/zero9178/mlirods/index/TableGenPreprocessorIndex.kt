@@ -85,7 +85,7 @@ internal class TableGenPreprocessorIndex : SingleEntryFileBasedIndexExtension<Li
 
     override fun getName() = PREPROCESSOR_INDEX
 
-    override fun getVersion() = 0
+    override fun getVersion() = 1
 
     override fun getInputFilter() = DefaultFileTypeSpecificInputFilter(TableGenFileType.INSTANCE)
 

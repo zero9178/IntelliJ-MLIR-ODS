@@ -196,12 +196,61 @@ class LexerTest : LexerTestCase() {
                 "INTEGER ('0')"
     )
 
-    fun `test block comment negative`() = doTest(
+    fun `test unterminated block comment extends to the end`() = doTest(
         """
-            /*/
-    """.trimIndent(), "OTHER ('/')\n" +
-                "OTHER ('*')\n" +
-                "OTHER ('/')"
+        /*/
+        0
+        """.trimIndent(), """
+        BLOCK_COMMENT ('/*/\n0')
+        """.trimIndent()
+    )
+
+    fun `test nested block comment`() = doTest(
+        """
+        /* a /* b */ c */0
+        """.trimIndent(), """
+        BLOCK_COMMENT ('/* a /* b */ c */')
+        INTEGER ('0')
+        """.trimIndent()
+    )
+
+    fun `test block comment with unterminated nested comment`() = doTest(
+        "/* //*/ 0", "BLOCK_COMMENT ('/* //*/ 0')"
+    )
+
+    fun `test preprocessor directive after nested block comment`() = doTest(
+        """
+        /* /* */ */ #ifdef A
+        """.trimIndent(), """
+        BLOCK_COMMENT ('/* /* */ */')
+        #ifdef (' #ifdef')
+        WHITE_SPACE (' ')
+        IDENTIFIER ('A')
+        """.trimIndent()
+    )
+
+    fun `test no preprocessor directive after block comment within line`() = doTest(
+        """
+        0 /*
+        */ #endif
+        """.trimIndent(), """
+        INTEGER ('0')
+        WHITE_SPACE (' ')
+        BLOCK_COMMENT ('/*\n*/')
+        WHITE_SPACE (' ')
+        # ('#')
+        IDENTIFIER ('endif')
+        """.trimIndent()
+    )
+
+    fun `test preprocessor directive within nested block comment`() = doTest(
+        """
+        /* /* */ #endif
+        */0
+        """.trimIndent(), """
+        BLOCK_COMMENT ('/* /* */ #endif\n*/')
+        INTEGER ('0')
+        """.trimIndent()
     )
 
     fun `test identifiers`() = doTest(
@@ -245,8 +294,8 @@ class LexerTest : LexerTestCase() {
 
     /**
      * Incremental lexing restarts the lexer somewhere in the middle of the file rather than at its beginning, which
-     * [checkCorrectRestart] exercises by restarting it at every single token. The "beginning of line" state a
-     * preprocessor directive requires therefore has to be derived from the restart position rather than assumed.
+     * [checkCorrectRestart] exercises by restarting it at every token in the initial state. Whether a preprocessor
+     * directive may appear there therefore has to be part of the state of the lexer.
      */
     fun `test restarting the lexer`() = checkCorrectRestart(
         """
@@ -254,6 +303,16 @@ class LexerTest : LexerTestCase() {
             a
             #endif
             b #endif
+        """.trimIndent()
+    )
+
+    fun `test restarting the lexer around block comments`() = checkCorrectRestart(
+        """
+            /* a /* b */ */ #ifdef TEST
+              /* c */ d /* e
+            */ #endif
+              /* /* */ #endif */
+            /* f
         """.trimIndent()
     )
 
