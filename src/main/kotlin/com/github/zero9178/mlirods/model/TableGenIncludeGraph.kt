@@ -923,6 +923,12 @@ class TableGenIncludeGraphService(val project: Project, private val cs: Coroutin
             project.service<CompilationCommands>().flow.collect { state ->
                 updatesInFlight.update { it + 1 }
                 try {
+                    // Starting undispatched guarantees being subscribed once the constructor returns, but also means
+                    // that commands that already exist get here on the thread creating the service. That thread may hold
+                    // a read lock, within which 'readAndBackgroundWriteAction' must not be called and throws. Continue
+                    // on a thread of the dispatcher instead, which never holds one.
+                    yield()
+
                     mySingleUpdateLock.withLock {
                         withBackgroundProgress(project, MyBundle.message("tableGen.progress.updatingContexts")) {
                             val startTime = System.nanoTime()
