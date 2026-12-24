@@ -828,4 +828,17 @@ class DocumentationTest : BasePlatformTestCase() {
             assertFalse("expected a description of ${lookup.lookupString}", contentText(html).isBlank())
         }
     }
+
+    fun `test comment line resembling folding region start`() {
+        val html = docAtCaret(
+            """
+            class A {
+              // Note that this method is invoked after all the
+              // region ops are verified.
+              bit <caret>hasRegionVerifier = 0;
+            }
+            """.trimIndent()
+        )
+        assertContent(html, "Note that this method is invoked after all the region ops are verified.")
+    }
 }
