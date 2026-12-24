@@ -8,7 +8,10 @@
   psiPackage="com.github.zero9178.mlirods.language.generated.psi"
   psiImplPackage="com.github.zero9178.mlirods.language.generated.psi.impl"
   psiImplUtilClass="com.github.zero9178.mlirods.language.psi.impl.TableGenPsiImplUtil"
-  parserImports=["import static com.github.zero9178.mlirods.language.generated.TableGenParserUtil.*"]
+  parserImports=[
+    "import static com.github.zero9178.mlirods.language.generated.TableGenParserUtil.*"
+    "import static com.intellij.lang.WhitespacesBinders.GREEDY_LEFT_BINDER"
+  ]
 
   generate=[exact-types="all" visitor-value="R"]
   elementTypeHolderClass="com.github.zero9178.mlirods.language.generated.TableGenTypes"
@@ -148,6 +151,21 @@ fake scope_item ::= {
     ]
 }
 
+// Documentation of the element it is the first child of, consisting of the comments directly preceding the element.
+// Comments are skipped before the parser gets to see them. The rule therefore matches without consuming any tokens and
+// has its binders place the skipped comments within it.
+doc_comment ::= <<docComment>> {
+    implements=["com.github.zero9178.mlirods.language.psi.impl.TableGenDocCommentEx"]
+    hooks=[wsBinders="GREEDY_LEFT_BINDER, DOC_COMMENT_RIGHT_BINDER"]
+}
+
+// Fake base class of all elements that can be documented by a comment. Implementing rules must start with an optional
+// 'doc_comment' and use 'docCommentOwnerBinder' as left binder to contain the comment. Starting them with
+// a predicate for the token following the comment avoids looking for one if the rule does not match to begin with.
+fake documented_element ::= doc_comment? {
+    implements=["com.github.zero9178.mlirods.language.psi.impl.TableGenDocumentedElementEx"]
+}
+
 private statement ::= assert_statement
                 | class_statement
                 | def_statement
@@ -250,7 +268,7 @@ fake abstract_class_statement ::= template_arg_list? parent_class_list? '{'? '}'
     ]
 }
 
-class_statement ::= 'class' IDENTIFIER template_arg_list? record_body {
+class_statement ::= &'class' doc_comment? 'class' IDENTIFIER template_arg_list? record_body {
     methods = [
         lAngle='LANGLE'
         rAngle='RANGLE'
@@ -265,6 +283,7 @@ class_statement ::= 'class' IDENTIFIER template_arg_list? record_body {
         isDeclaration
     ]
     implements=[
+        documented_element
         abstract_class_statement
         scope_item
 
@@ -273,7 +292,8 @@ class_statement ::= 'class' IDENTIFIER template_arg_list? record_body {
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenClassStatementStub"
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenClassStatementMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenClassStatementStubElementType"
-    pin=1
+    pin=3
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 private template_arg_list ::= '<' template_arg_decl (',' template_arg_decl)* '>' {pin(".*")=1}
 template_arg_decl ::= type_node IDENTIFIER equals_value? {
@@ -367,14 +387,16 @@ private body_item_follows ::= '}' | 'field' | 'let' | 'defvar' | 'assert' | 'bit
                             | 'list' | 'string' | IDENTIFIER | 'dump'
 private body_recover ::= !body_item_follows
 
-private body_item ::= field_body_item
-                    | let_body_item
+// Fields come last as they are the only item that is not ruled out by its first token.
+private body_item ::= let_body_item
                     | defvar_statement
                     | assert_statement
                     | dump_statement
+                    | field_body_item
                     {recoverWhile=body_recover}
-field_body_item ::= 'field'? type_node IDENTIFIER equals_value? ';' {
+field_body_item ::= doc_comment? 'field'? type_node IDENTIFIER equals_value? ';' {
     implements=[
+        documented_element
         "com.github.zero9178.mlirods.language.psi.TableGenFieldIdentifierNode"
         "com.github.zero9178.mlirods.language.psi.TableGenIdentifierElement"
         "com.github.zero9178.mlirods.language.psi.TableGenTypedElement"
@@ -389,7 +411,8 @@ field_body_item ::= 'field'? type_node IDENTIFIER equals_value? ';' {
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenFieldBodyItemStub"
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenFieldBodyItemMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenFieldBodyItemStubElementType"
-    pin=2
+    pin=3
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 
 private let_mode_and_identifier ::= IDENTIFIER IDENTIFIER?
@@ -419,9 +442,10 @@ external object_name ::= objectName {
     extends=value_node
 }
 
-def_statement ::= 'def' object_name? record_body {
-    pin=1
+def_statement ::= &'def' doc_comment? 'def' object_name? record_body {
+    pin=3
     implements=[
+        documented_element
         "com.github.zero9178.mlirods.language.psi.TableGenBracedFoldingElement"
         "com.github.zero9178.mlirods.language.psi.TableGenIdentifierElement"
         "com.github.zero9178.mlirods.language.psi.TableGenTypedElement"
@@ -441,6 +465,7 @@ def_statement ::= 'def' object_name? record_body {
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDefStatementStub"
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenDefStatementMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDefStatementStubElementType"
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 defm_statement ::= 'defm' object_name? <<parent_class_list multi_class_ref>>? ';' {
     pin=1
@@ -462,9 +487,10 @@ defset_statement ::= 'defset' type_node IDENTIFIER '=' '{' statement* '}' {
     ]
 }
 deftype_statement ::= 'deftype' IDENTIFIER '=' type_node ';' {pin=1}
-defvar_statement ::= 'defvar' IDENTIFIER '=' value_node ';' {
-    pin=1
+defvar_statement ::= &'defvar' doc_comment? 'defvar' IDENTIFIER '=' value_node ';' {
+    pin=3
     implements=[
+        documented_element
         // Required for grammar kit to resolve the 'toString' method to 'TableGenPsiImplUtil'.
         "com.intellij.psi.PsiElement"
         "com.github.zero9178.mlirods.language.psi.TableGenIdentifierElement"
@@ -482,6 +508,7 @@ defvar_statement ::= 'defvar' IDENTIFIER '=' value_node ';' {
     ]
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenIdentifierElementStub"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDefvarStatementStubElementType"
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 dump_statement ::= 'dump' value_node ';' {
     pin=1
@@ -563,6 +590,8 @@ if_body ::= statement_block {
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenStatementStub"
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenIfBodyMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenIfBodyStubElementType"
+    // The body starts with the documentation of its statement if there are no braces.
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 
 let_statement ::= 'let' let_list 'in' statement_block {
@@ -598,7 +627,7 @@ let_item ::= let_mode_and_identifier ('{' range_list '}')? '=' value_node {
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenLetItemMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenLetItemStubElementType"
 }
-multiclass_statement ::= 'multiclass' IDENTIFIER template_arg_list? <<parent_class_list multi_class_ref>>? (';' | statement_block_list) {
+multiclass_statement ::= &'multiclass' doc_comment? 'multiclass' IDENTIFIER template_arg_list? <<parent_class_list multi_class_ref>>? (';' | statement_block_list) {
     methods = [
         lAngle='LANGLE'
         rAngle='RANGLE'
@@ -610,16 +639,18 @@ multiclass_statement ::= 'multiclass' IDENTIFIER template_arg_list? <<parent_cla
         getPresentation
     ]
     implements=[
+        documented_element
         abstract_class_statement
 
         "com.intellij.navigation.NavigationItem"
         "com.intellij.psi.PsiNameIdentifierOwner"
         "com.github.zero9178.mlirods.language.psi.TableGenStatementContainer"
     ]
-    pin=1
+    pin=3
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenMulticlassStatementStub"
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenMulticlassStatementMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenMulticlassStatementStubElementType"
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
 }
 
 type_node ::= bit_type_node

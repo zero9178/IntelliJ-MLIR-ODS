@@ -2,8 +2,6 @@ package com.github.zero9178.mlirods.language.psi
 
 import com.github.zero9178.mlirods.language.generated.TableGenTypes
 import com.intellij.openapi.util.TextRange
-import com.intellij.psi.impl.source.tree.PsiCommentImpl
-import com.intellij.psi.util.startOffset
 
 /**
  * A block comment.
@@ -11,7 +9,7 @@ import com.intellij.psi.util.startOffset
  * Unlike in C++, block comments nest in TableGen: every comment opened within one has to be closed before the outer one
  * can be. A comment that is never closed extends to the end of the file.
  */
-class TableGenBlockComment(text: CharSequence) : PsiCommentImpl(TableGenTypes.BLOCK_COMMENT, text) {
+class TableGenBlockComment(text: CharSequence) : TableGenComment(TableGenTypes.BLOCK_COMMENT, text) {
     /**
      * Whether the comment is closed.
      */
@@ -23,6 +21,10 @@ class TableGenBlockComment(text: CharSequence) : PsiCommentImpl(TableGenTypes.BL
      */
     val openingDelimiterRange: TextRange
         get() = TextRange.from(startOffset, 2)
+
+    override fun computeContentLines() = text.removePrefix("/*").removeSuffix("*/").lines().map {
+        it.trim().trimStart('*').removePrefix(" ")
+    }
 
     private fun computeIsClosed(): Boolean {
         val text = chars

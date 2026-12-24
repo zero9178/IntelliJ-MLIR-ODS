@@ -65,6 +65,36 @@ class TableGenInspectionTest : BasePlatformTestCase() {
         myFixture.checkHighlighting()
     }
 
+    fun `test convert to let quick fix keeps documentation`() {
+        myFixture.configureByText(
+            "test.td", """
+            class Base {
+                int x = 0;
+            }
+
+            class Derived : Base {
+                // Documentation
+                // of x.
+                int <caret>x = 1;
+            }
+        """.trimIndent()
+        )
+        myFixture.launchAction(myFixture.findSingleIntention(ConvertToLetQuickFix.familyName))
+        myFixture.checkResult(
+            """
+            class Base {
+                int x = 0;
+            }
+
+            class Derived : Base {
+                // Documentation
+                // of x.
+                let x = 1;
+            }
+        """.trimIndent()
+        )
+    }
+
     fun `test convert to let quick fix`() {
         myFixture.configureByText(
             "test.td", """

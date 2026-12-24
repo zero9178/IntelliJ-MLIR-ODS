@@ -1,6 +1,7 @@
 package com.github.zero9178.mlirods
 
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
+import com.github.zero9178.mlirods.language.generated.psi.TableGenDefStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenMulticlassStatement
 import com.intellij.lang.documentation.DocumentationMarkup
 import com.intellij.model.Pointer
@@ -221,6 +222,22 @@ class DocumentationTest : BasePlatformTestCase() {
             """.trimIndent()
         )
         assertEquals("foreach i = [\"a\", \"b\"] of type string", definitionText(html))
+    }
+
+    fun `test comments within definition are not part of it`() {
+        val html = docAtCaret(
+            """
+                foreach
+                    // Not documentation.
+                    i = [1, /* comment */ 2] in {
+                    def a#<caret>i;
+                }
+            """.trimIndent()
+        )
+        // Compare without collapsing whitespace, as the definition is shown preformatted.
+        assertEquals(
+            "foreach i = [1, 2]\n  of type int", section(html, DocumentationMarkup.CLASS_DEFINITION).wholeText().trim()
+        )
     }
 
     fun `test foreach iterator over a range list is an integer`() {
@@ -496,6 +513,12 @@ class DocumentationTest : BasePlatformTestCase() {
         val presentation = documentationTarget(myFixture.elementAtCaret)!!.computePresentation()
         assertEquals("Foo", presentation.presentableText)
         assertNotNull(presentation.icon)
+    }
+
+    fun `test documented anonymous def is navigated to at its keyword`() {
+        myFixture.configureByText("test.td", "class Foo;\n// Doc.\ndef : Foo;")
+        val def = PsiTreeUtil.findChildOfType(myFixture.file, TableGenDefStatement::class.java)!!
+        assertEquals(myFixture.file.text.indexOf("def"), def.textOffset)
     }
 
     fun `test multiclass target presentation`() {

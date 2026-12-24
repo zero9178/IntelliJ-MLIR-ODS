@@ -36,7 +36,7 @@ abstract class TableGenMulticlassStatementMixin : StubBasedPsiElementBase<TableG
         return this
     }
 
-    override fun getTextOffset(): Int = nameIdentifier?.textOffset ?: super.getTextOffset()
+    override fun getTextOffset(): Int = nameIdentifier?.textOffset ?: startOffsetSkippingDocumentation
 
     private var myDirectIdMap = resettableLazy {
         // 'def's within a multiclass are only instantiated by 'defm's with 'NAME' prepended to their names.
