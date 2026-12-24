@@ -6,6 +6,9 @@ directory within 'build' and of 'tablegen_compile_commands.yml', the
 compilation commands LLVM's CMake generates, with all paths made relative to the root of the copy. This allows the
 integration tests to work with all of LLVM's TableGen code without having to configure, or even download, LLVM.
 
+The copy also contains the TableGen Programmer's Reference, from which the build of the plugin takes the documentation
+of the bang operators.
+
 Usage: updateLLVMMirror.py <llvm-project> <build directory> [<commit>]
 
 The build directory has to have been configured with '-DLLVM_ENABLE_PROJECTS=clang;flang;mlir'. The commit of LLVM,
@@ -18,6 +21,9 @@ import sys
 from pathlib import Path
 
 COMPILE_COMMANDS = "tablegen_compile_commands.yml"
+
+# The TableGen Programmer's Reference.
+PROG_REF = Path("llvm/docs/TableGen/ProgRef.md")
 
 
 # Directory within the copy that mirrors the build directory.
@@ -65,6 +71,9 @@ def main():
     (mirror / "llvm-commit.txt").write_text(commit + "\n")
     # The license the files are distributed under.
     shutil.copyfile(source / "llvm" / "LICENSE.TXT", mirror / "LICENSE.TXT")
+    prog_ref = mirror / PROG_REF
+    prog_ref.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source / PROG_REF, prog_ref)
 
     # The file is a sequence of YAML documents of the following, very regular form:
     #   --- !FileInfo:

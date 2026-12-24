@@ -72,6 +72,36 @@ val generateIntegrationTestConstants = tasks.register("generateIntegrationTestCo
 }
 kotlin.sourceSets[integrationTest.name].kotlin.srcDir(generateIntegrationTestConstants)
 
+// Quick documentation describes bang operators the way the TableGen Programmer's Reference does. Its appendix on them
+// is extracted from the reference within the copy of LLVM the integration tests use, keeping both at the same commit.
+val generateBangOperatorDocumentation = tasks.register("generateBangOperatorDocumentation") {
+    description = "Extracts the documentation of bang operators from the TableGen Programmer's Reference."
+    val llvm = layout.projectDirectory.dir("src/integrationTest/testData/llvm-project")
+    val progRef = llvm.file("llvm/docs/TableGen/ProgRef.md")
+    val commitFile = llvm.file("llvm-commit.txt")
+    val outputDir = layout.buildDirectory.dir("generated/bangOperatorDocumentation")
+    inputs.files(progRef, commitFile)
+    outputs.dir(outputDir)
+    doLast {
+        val lines = progRef.asFile.readLines()
+        val start = lines.indexOf("## Appendix A: Bang Operators")
+        if (start < 0) throw GradleException("Appendix on bang operators not found in ${progRef.asFile}")
+        val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
+        val header = """
+            <!--
+            Appendix A of the TableGen Programmer's Reference, llvm/docs/TableGen/ProgRef.md of LLVM at commit ${commitFile.asFile.readText().trim()},
+            https://llvm.org/docs/TableGen/ProgRef.html#appendix-a-bang-operators.
+            Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions. See https://llvm.org/LICENSE.txt for
+            license information. SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+            -->
+        """.trimIndent()
+        val file = outputDir.get().file("documentation/BangOperators.md").asFile
+        file.parentFile.mkdirs()
+        file.writeText(header + "\n\n" + lines.subList(start, end).joinToString("\n").trimEnd() + "\n")
+    }
+}
+sourceSets.main.get().resources.srcDir(generateBangOperatorDocumentation)
+
 // Dependencies are managed with Gradle version catalog - read more: https://docs.gradle.org/current/userguide/platforms.html#sub:version-catalog
 dependencies {
     testImplementation(libs.junit)
