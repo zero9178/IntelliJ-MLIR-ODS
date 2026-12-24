@@ -17,7 +17,7 @@ def D {
   /* Same line. */ int y = 0;
   // Not documented.
   let x = 1;
-  // Defvar.
+  // Local defvars are not documented.
   defvar z = 1;
   // End of body.
 }
@@ -55,6 +55,27 @@ class L;
 // endregion
 class M;// Trailing without a space.
 class N;
+
+// Defvar.
+defvar o = 1;
+
+defset list<A> p = {
+  // Within defset.
+  defvar q = 1;
+}
+
+if true then {
+  // Local.
+  defvar r = 1;
+} else
+  // Local without braces.
+  defvar s = 1;
+
+let x = 1 in
+  defset list<A> t = {
+    // Local despite the defset.
+    defvar u = 1;
+  }
 
 // Not documented.
 assert true, "";

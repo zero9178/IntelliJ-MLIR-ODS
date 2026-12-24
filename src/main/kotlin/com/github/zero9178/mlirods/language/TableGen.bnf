@@ -487,7 +487,7 @@ defset_statement ::= 'defset' type_node IDENTIFIER '=' '{' statement* '}' {
     ]
 }
 deftype_statement ::= 'deftype' IDENTIFIER '=' type_node ';' {pin=1}
-defvar_statement ::= &'defvar' doc_comment? 'defvar' IDENTIFIER '=' value_node ';' {
+defvar_statement ::= &'defvar' defvar_doc_comment? 'defvar' IDENTIFIER '=' value_node ';' {
     pin=3
     implements=[
         documented_element
@@ -508,8 +508,11 @@ defvar_statement ::= &'defvar' doc_comment? 'defvar' IDENTIFIER '=' value_node '
     ]
     stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenIdentifierElementStub"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDefvarStatementStubElementType"
-    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
+    hooks=[leftBinder="defvarDocCommentOwnerBinder(builder_, marker_)"]
 }
+// A 'defvar' that is local to a scope is an implementation detail, with the comments preceding it usually explaining the
+// implementation. Only those that can be referenced from the top level are therefore documented.
+private defvar_doc_comment ::= !<<inLocalScope>> doc_comment
 dump_statement ::= 'dump' value_node ';' {
     pin=1
     implements=[
