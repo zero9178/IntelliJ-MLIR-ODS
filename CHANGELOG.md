@@ -12,6 +12,8 @@
   `compile_commands.json`.
 - The path to a `tablegen_compile_commands.yml` file can be specified explicitly. This works in every IDE and for any
   build system.
+- Pressing enter within a comment continues it. The text following the caret in a `//` or `///` comment is moved into a
+  comment of the same kind, and in a block comment whose lines start with `*` the new line starts with one too.
 
 ### Changed
 
