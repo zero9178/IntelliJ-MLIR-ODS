@@ -31,6 +31,8 @@
   included file visible.
 - Code within a branch of `#ifdef`, `#ifndef` or `#else` that is not taken now keeps its syntax highlighting and is
   faded, as in C++ files in CLion. This includes the comments at the start and end of the branch.
+- Comments preceding a `defvar` that is local to a scope, e.g. the body of a class, are no longer shown in its quick
+  documentation. These usually explain the implementation.
 
 ## [0.18.0] - 2026-12-08
 

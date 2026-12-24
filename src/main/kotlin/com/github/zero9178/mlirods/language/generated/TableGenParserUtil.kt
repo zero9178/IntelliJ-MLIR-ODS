@@ -8,9 +8,23 @@ import com.intellij.lang.WhitespacesBinders
 import com.intellij.lang.folding.CustomFoldingProvider
 import com.intellij.lang.parser.GeneratedParserUtilBase
 import com.intellij.psi.TokenType
+import com.intellij.psi.tree.TokenSet
 
 class TableGenParserUtil {
     companion object {
+
+        /**
+         * Elements whose variables cannot be referenced from outside of them. Notably does not contain 'defset', which
+         * does not introduce a scope.
+         */
+        private val LOCAL_SCOPES = TokenSet.create(
+            TableGenTypes.CLASS_STATEMENT,
+            TableGenTypes.DEF_STATEMENT,
+            TableGenTypes.FOREACH_STATEMENT,
+            TableGenTypes.IF_STATEMENT,
+            TableGenTypes.LET_STATEMENT,
+            TableGenTypes.MULTICLASS_STATEMENT,
+        )
 
         /**
          * Right binder making the otherwise empty documentation extend to its last comment.
@@ -40,6 +54,23 @@ class TableGenParserUtil {
 
             return WhitespacesAndCommentsBinder { tokens, _, _ -> (tokens.size - count).coerceAtLeast(0) }
         }
+
+        /**
+         * Same as [docCommentOwnerBinder] but for a 'defvar', which is only documented if not local to a scope.
+         */
+        @JvmStatic
+        fun defvarDocCommentOwnerBinder(builder: PsiBuilder, marker: PsiBuilder.Marker): WhitespacesAndCommentsBinder =
+            if (inLocalScope(builder, 0)) WhitespacesBinders.DEFAULT_LEFT_BINDER
+            else docCommentOwnerBinder(builder, marker)
+
+        /**
+         * External parsing rule matching if variables defined at the current position cannot be referenced from the top
+         * level. Consumes nothing.
+         */
+        @JvmStatic
+        fun inLocalScope(builder: PsiBuilder, @Suppress("UNUSED_PARAMETER") level: Int): Boolean =
+            generateSequence(GeneratedParserUtilBase.ErrorState.get(builder).currentFrame) { it.parentFrame }
+                .any { it.elementType in LOCAL_SCOPES }
 
         /**
          * External parsing rule matching if the current token is preceded by comments documenting the element starting

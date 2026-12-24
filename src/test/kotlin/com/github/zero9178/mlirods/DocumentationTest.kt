@@ -163,6 +163,39 @@ class DocumentationTest : BasePlatformTestCase() {
         assertContent(html, "The answer.")
     }
 
+    fun `test defvar within defset documentation`() {
+        val html = docAtCaret(
+            """
+                class A;
+                defset list<A> l = {
+                    // The answer.
+                    defvar value = 42;
+                }
+                defvar other = val<caret>ue;
+            """.trimIndent()
+        )
+        assertContent(html, "The answer.")
+    }
+
+    fun `test comment above local defvar is not doc`() {
+        val scopes = listOf(
+            "class A", "def a", "multiclass M", "foreach i = [1] in", "if true then", "let x = 1 in",
+        )
+        for (scope in scopes) {
+            val html = docAtCaret(
+                """
+                    $scope {
+                        // Implementation comment.
+                        defvar value = 42;
+                        defvar other = val<caret>ue;
+                    }
+                """.trimIndent()
+            )
+            assertDefinition(html, "defvar value = 42")
+            assertNoContent(html)
+        }
+    }
+
     fun `test defvar documentation shows its type`() {
         val html = docAtCaret(
             """
