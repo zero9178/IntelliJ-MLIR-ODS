@@ -93,37 +93,37 @@ class TableGenListTypeNodeStubElementType(debugName: String) :
     )
 
 /**
- * Stub interface of [TableGenClassTypeNode].
+ * Stub interface of [TableGenTypeIdentifierNode].
  */
-interface TableGenClassTypeNodeStub : TableGenTypeNodeStub {
+interface TableGenTypeIdentifierNodeStub : TableGenTypeNodeStub {
     val className: String
 }
 
-class TableGenClassTypeNodeStubElementType(
+class TableGenTypeIdentifierNodeStubElementType(
     debugName: String
-) : TableGenStubElementType<TableGenClassTypeNodeStub, TableGenClassTypeNode>(
-    debugName, ::TableGenClassTypeNodeImpl
+) : TableGenStubElementType<TableGenTypeIdentifierNodeStub, TableGenTypeIdentifierNode>(
+    debugName, ::TableGenTypeIdentifierNodeImpl
 ) {
     override fun createStub(
-        psi: TableGenClassTypeNode, parentStub: StubElement<out PsiElement?>?
-    ): TableGenClassTypeNodeStub {
-        return TableGenClassTypeNodeStubImpl(psi.classIdentifier.text, parentStub)
+        psi: TableGenTypeIdentifierNode, parentStub: StubElement<out PsiElement?>?
+    ): TableGenTypeIdentifierNodeStub {
+        return TableGenTypeIdentifierNodeStubImpl(psi.classIdentifier.text, parentStub)
     }
 
-    override fun serialize(stub: TableGenClassTypeNodeStub, dataStream: StubOutputStream) {
+    override fun serialize(stub: TableGenTypeIdentifierNodeStub, dataStream: StubOutputStream) {
         dataStream.writeUTFFast(stub.className)
     }
 
     override fun deserialize(
         dataStream: StubInputStream, parentStub: StubElement<*>?
-    ): TableGenClassTypeNodeStub = TableGenClassTypeNodeStubImpl(dataStream.readUTFFast(), parentStub)
+    ): TableGenTypeIdentifierNodeStub = TableGenTypeIdentifierNodeStubImpl(dataStream.readUTFFast(), parentStub)
 }
 
-private class TableGenClassTypeNodeStubImpl(
+private class TableGenTypeIdentifierNodeStubImpl(
     override val className: String, parent: StubElement<out PsiElement>?
 ) : StubBase<TableGenTypeNode>(
-    parent, TableGenStubElementTypes.CLASS_TYPE_NODE
-), TableGenClassTypeNodeStub
+    parent, TableGenStubElementTypes.TYPE_IDENTIFIER_NODE
+), TableGenTypeIdentifierNodeStub
 
 /**
  * Stub node implementation for any class that does not need to extend [TableGenTypeNode].

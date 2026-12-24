@@ -66,8 +66,8 @@
                 forClass="com.github.zero9178.mlirods.language.generated.psi.TableGenClassInstantiationValueNode"
                 implementationClass="com.github.zero9178.mlirods.language.psi.TableGenClassInstantiationValueNodeManipulator"/>
         <lang.elementManipulator
-                forClass="com.github.zero9178.mlirods.language.generated.psi.TableGenClassTypeNode"
-                implementationClass="com.github.zero9178.mlirods.language.psi.TableGenClassTypeNodeManipulator"/>
+                forClass="com.github.zero9178.mlirods.language.generated.psi.TableGenTypeIdentifierNode"
+                implementationClass="com.github.zero9178.mlirods.language.psi.TableGenTypeIdentifierNodeManipulator"/>
         <lang.elementManipulator
                 forClass="com.github.zero9178.mlirods.language.generated.psi.TableGenMultiClassRef"
                 implementationClass="com.github.zero9178.mlirods.language.psi.TableGenMultiClassRefManipulator"/>

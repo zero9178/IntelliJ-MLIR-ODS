@@ -245,7 +245,7 @@ FILE(0,1871)
     PsiElement(,)(',')(304,305)
     PsiWhiteSpace(' ')(305,306)
     TableGenTemplateArgDeclImpl(TEMPLATE_ARG_DECL)(306,309)
-      TableGenClassTypeNodeImpl(CLASS_TYPE_NODE)(306,309)
+      TableGenTypeIdentifierNodeImpl(TYPE_IDENTIFIER_NODE)(306,309)
         PsiElement(IDENTIFIER)('Bar')(306,309)
       PsiErrorElement:IDENTIFIER expected, got '>'(309,309)
         <empty list>

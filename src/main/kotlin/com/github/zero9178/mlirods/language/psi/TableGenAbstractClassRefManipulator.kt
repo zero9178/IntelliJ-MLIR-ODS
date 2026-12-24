@@ -3,7 +3,7 @@ package com.github.zero9178.mlirods.language.psi
 import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassRef
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassInstantiationValueNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassRef
-import com.github.zero9178.mlirods.language.generated.psi.TableGenClassTypeNode
+import com.github.zero9178.mlirods.language.generated.psi.TableGenTypeIdentifierNode
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.AbstractElementManipulator
 
@@ -29,4 +29,4 @@ internal class TableGenClassRefManipulator : TableGenAbstractClassRefManipulator
 internal class TableGenClassInstantiationValueNodeManipulator :
     TableGenAbstractClassRefManipulator<TableGenClassInstantiationValueNode>()
 
-internal class TableGenClassTypeNodeManipulator : TableGenAbstractClassRefManipulator<TableGenClassTypeNode>()
+internal class TableGenTypeIdentifierNodeManipulator : TableGenAbstractClassRefManipulator<TableGenTypeIdentifierNode>()
