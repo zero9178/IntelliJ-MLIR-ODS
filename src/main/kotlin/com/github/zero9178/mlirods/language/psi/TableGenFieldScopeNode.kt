@@ -52,7 +52,7 @@ interface TableGenFieldScopeNode : TableGenIdentifierScopeNode {
             // the depth of the class hierarchy.
             coroutineScope {
                 scope.baseClassRefs.toList().map { ref ->
-                    async { ref.referencedDefinition(context)?.allFieldsByName(context) }
+                    async { ref.referencedClass(context)?.allFieldsByName(context) }
                 }.awaitAll()
             }.forEach { it?.forEach(result::putIfAbsent) }
             scope.directFields.forEach(result::putIfAbsent)
@@ -164,7 +164,7 @@ interface TableGenFieldScopeNode : TableGenIdentifierScopeNode {
         this, context, "direct template argument mapping", onCycle = { emptyMap() }
     ) {
         baseClassRefs.toList().flatMap { ref ->
-            val defaults = ref.referencedDefinition(context)?.templateArgDeclList.orEmpty().mapNotNull { decl ->
+            val defaults = ref.referencedClass(context)?.templateArgDeclList.orEmpty().mapNotNull { decl ->
                 decl.valueNode?.let { decl to it }
             }
             val arguments = ref.argValueItemList.flatMap {
@@ -189,7 +189,7 @@ interface TableGenFieldScopeNode : TableGenIdentifierScopeNode {
         // depth of the class hierarchy.
         coroutineScope {
             baseClassRefs.toList().map {
-                async { it.referencedDefinition(context)?.allArgToTemplateArgMapping(context) }
+                async { it.referencedClass(context)?.allArgToTemplateArgMapping(context) }
             }.awaitAll()
         }.filterNotNull().forEach(result::putAll)
         result
@@ -209,7 +209,7 @@ private fun fieldAssignmentsOf(
         // depth of the class hierarchy.
         val inherited = coroutineScope {
             scope.baseClassRefs.toList().map {
-                async { it.referencedDefinition(context)?.allFieldAssignments(context) }
+                async { it.referencedClass(context)?.allFieldAssignments(context) }
             }.awaitAll()
         }.filterNotNull()
         // Like in TableGen, the enclosing 'let' statements override what is inherited from the base classes, from
@@ -248,7 +248,7 @@ private fun baseClassesOf(
         coroutineScope {
             scope.baseClassRefs.toList().map { ref ->
                 async {
-                    val base = ref.referencedDefinition(context)
+                    val base = ref.referencedClass(context)
                     listOf(base) + base?.allBaseClasses(context).orEmpty()
                 }
             }.awaitAll()

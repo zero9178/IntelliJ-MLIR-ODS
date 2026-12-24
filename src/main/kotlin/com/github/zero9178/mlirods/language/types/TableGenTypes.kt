@@ -156,7 +156,7 @@ class TableGenRecordType private constructor(
      */
     @RequiresReadLock
     fun record(context: TableGenCompilationContext): TableGenFieldScopeNode? =
-        myRecord ?: myReference?.referencedDefinitionBlocking(context)
+        myRecord ?: myReference?.referencedClassBlocking(context)
 
     override suspend fun isConvertibleTo(target: TableGenType, context: TableGenCompilationContext): Boolean? {
         if (target !is TableGenRecordType) return if (target is TableGenUnknownType) null else false

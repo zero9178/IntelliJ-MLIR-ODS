@@ -26,16 +26,14 @@ internal fun <T : TableGenAbstractClassStatement> preferDefinition(statements: L
  */
 interface TableGenAbstractRefEx : PsiElement, TableGenReferencingElement {
     /**
-     * Returns the class or multiclass being referenced within [context] or null if resolution failed. Of the
-     * statements of a class, its definition is preferred to its declarations.
+     * Returns the definition being referenced within [context] or null if resolution failed. For the names of 'defm'
+     * and 'multiclass' statements, this is a multiclass or, within a 'defm', a class. Of the statements of a class, its
+     * definition is preferred to its declarations.
      *
-     * The references to classes narrow this in [TableGenAbstractClassRefEx], leaving the names of 'defm' and
-     * 'multiclass' statements, which refer to a multiclass or, within a 'defm', to a class.
+     * What a reference names need not be a class or multiclass. Anything requiring a class uses
+     * [TableGenAbstractClassRefEx.referencedClass].
      */
-    override suspend fun referencedDefinition(context: TableGenCompilationContext): TableGenAbstractClassStatement? =
-        referencedDefinitionBlocking(context)
-
-    override fun referencedDefinitionBlocking(context: TableGenCompilationContext): TableGenAbstractClassStatement? =
+    override fun referencedDefinitionBlocking(context: TableGenCompilationContext): PsiElement? =
         preferDefinition(
             TableGenMultiClassReference.findTargets(this as TableGenMultiClassRef, context)
                 .filterIsInstance<TableGenAbstractClassStatement>()

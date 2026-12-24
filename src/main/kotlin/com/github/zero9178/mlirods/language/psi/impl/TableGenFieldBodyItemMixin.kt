@@ -41,9 +41,9 @@ abstract class TableGenFieldBodyItemMixin : StubBasedPsiElementBase<TableGenFiel
     /**
      * Returns the declared type.
      */
-    override suspend fun type(context: TableGenCompilationContext) = typeBlocking(context)
+    override suspend fun type(context: TableGenCompilationContext) = typeNode.toType(context)
 
-    override fun typeBlocking(context: TableGenCompilationContext): TableGenType = typeNode.toType()
+    override fun typeBlocking(context: TableGenCompilationContext): TableGenType = typeNode.toTypeBlocking(context)
 
     override fun getTextOffset(): Int {
         return nameIdentifier?.textOffset ?: super.getTextOffset()

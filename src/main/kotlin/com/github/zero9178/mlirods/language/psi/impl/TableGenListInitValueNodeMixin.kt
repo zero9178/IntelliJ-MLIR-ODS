@@ -26,8 +26,9 @@ abstract class TableGenListInitValueNodeMixin : StubBasedPsiElementBase<TableGen
         // An element that cannot be evaluated remains unknown within the list, keeping the others and the length known.
         val elements = coroutineScope { valueNodeList.map { async { it.evaluate(context) } }.awaitAll() }
         // Without an explicit element type, the element type is the one all elements can be used as.
+        val compilationContext = context.compilationContext
         return TableGenListValue(
-            elements, typeNode?.toType() ?: elements.map { it.type }.commonType(context.compilationContext)
+            elements, typeNode?.toType(compilationContext) ?: elements.map { it.type }.commonType(compilationContext)
         )
     }
 }
