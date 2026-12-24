@@ -1,16 +1,16 @@
 package com.github.zero9178.mlirods.model
 
 import com.intellij.openapi.components.Service
-import com.intellij.openapi.diagnostic.thisLogger
+import com.intellij.openapi.components.service
+import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.jetbrains.annotations.TestOnly
 
@@ -28,9 +28,18 @@ data class CompilationCommandsState(val map: Map<VirtualFile, IncludePaths> = em
  * Service used to provide the active compilation commands for TableGen files.
  */
 @Service(Service.Level.PROJECT)
-class CompilationCommands(private val project: Project, private val cs: CoroutineScope) {
+class CompilationCommands(private val project: Project, cs: CoroutineScope) {
 
-    private var myBackingFlowEmission: Job? = null
+    companion object {
+        private val LOGGER = logger<CompilationCommands>()
+
+        /**
+         * Returns all providers in the order in which they are considered when choosing one automatically.
+         */
+        fun getProviders(): List<TableGenCompilationCommandsProvider> = EP_NAME.extensionList
+    }
+
+    private val myProviders = MutableStateFlow(getProviders())
 
     /**
      * Flow containing yielding the currently active compilation commands when changed.
@@ -40,32 +49,44 @@ class CompilationCommands(private val project: Project, private val cs: Coroutin
 
     init {
         EP_NAME.addChangeListener(cs) {
-            updateBackingFlow()
+            myProviders.value = getProviders()
         }
-        updateBackingFlow()
-    }
+        cs.launch(start = CoroutineStart.UNDISPATCHED) {
+            var switched = false
+            activeProviderFlow().collectLatest { provider ->
+                LOGGER.info("Active compilation commands provider: ${provider?.id}")
+                // Do not keep using the commands of the previous provider until the new one yields any, which may be
+                // never.
+                if (switched) flow.emit(CompilationCommandsState())
+                switched = true
 
-    /**
-     * Reroutes the publicly exposed flow such that it collects the state from the first non-throwing extension
-     * point.
-     */
-    private fun updateBackingFlow() {
-        myBackingFlowEmission?.cancel()
-        myBackingFlowEmission = null
-
-        val newFlow = EP_NAME.computeSafeIfAny {
-            it.getCompilationCommandsFlow(project)
-        }
-        if (newFlow == null) {
-            // Not an error – an IDE without the CLion CMake support has no provider at all – but it is the reason no
-            // TableGen file will ever get a context, which is worth being able to tell apart from a bug in the graph.
-            thisLogger().info("No compilation commands provider yielded a flow; TableGen files will have no context")
-            return
-        }
-        myBackingFlowEmission = cs.launch(start = CoroutineStart.UNDISPATCHED) {
-            newFlow.collect {
-                flow.emit(it)
+                provider?.getCompilationCommandsFlow(project)?.catch {
+                    LOGGER.error("Compilation commands provider '${provider.id}' failed", it)
+                }?.collect {
+                    flow.emit(it)
+                }
             }
         }
     }
+
+    /**
+     * Returns the flow of the provider selected by the user or, if there is no such provider, of the first applicable
+     * one. The latter includes the selected provider not being available, e.g. due to its plugin being disabled.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun activeProviderFlow(): Flow<TableGenCompilationCommandsProvider?> =
+        myProviders.combine(project.service<CompilationCommandsSettings>().providerIdFlow) { providers, id ->
+            providers to providers.find { it.id == id }
+        }.flatMapLatest { (providers, selected) ->
+            if (selected != null || providers.isEmpty()) return@flatMapLatest flowOf(selected)
+
+            combine(providers.map { provider ->
+                provider.isApplicableFlow(project).catch {
+                    LOGGER.error("Compilation commands provider '${provider.id}' failed", it)
+                    emit(false)
+                }
+            }) { applicable ->
+                providers.filterIndexed { index, _ -> applicable[index] }.firstOrNull()
+            }
+        }.distinctUntilChanged()
 }

@@ -22,6 +22,9 @@ class IncludeGraphCreationTest : HeavyPlatformTestCase() {
         val root = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file)!!
         ExtensionTestUtil.maskExtensions(
             getCompilationCommandsEP(), listOf(object : TableGenCompilationCommandsProvider {
+                override val id = "test"
+                override val displayName = "Test"
+
                 override fun getCompilationCommandsFlow(project: Project) =
                     flowOf(CompilationCommandsState(mapOf(root to IncludePaths(listOf(root.parent)))))
             }), testRootDisposable, fireEvents = true

@@ -1,116 +1,50 @@
 package com.github.zero9178.mlirods.clion
 
+import com.github.zero9178.mlirods.MyBundle
 import com.github.zero9178.mlirods.model.COMPILE_COMMANDS_FILE_NAME
+import com.github.zero9178.mlirods.model.CompilationCommandsFile
 import com.github.zero9178.mlirods.model.CompilationCommandsState
-import com.github.zero9178.mlirods.model.FileInfoDto
-import com.github.zero9178.mlirods.model.IncludePaths
 import com.github.zero9178.mlirods.model.TableGenCompilationCommandsProvider
 import com.github.zero9178.mlirods.model.readCompilationCommands
 import com.intellij.openapi.components.service
-import com.github.zero9178.mlirods.rethrowIfControlFlow
-import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.openapi.vfs.VirtualFileManager
-import com.intellij.openapi.vfs.newvfs.BulkFileListener
-import com.intellij.openapi.vfs.newvfs.events.*
 import com.intellij.util.messages.impl.subscribeAsFlow
-import com.jetbrains.cidr.cpp.toolchains.CPPEnvironment
+import com.jetbrains.cidr.cpp.cmake.workspace.CMakeWorkspace
+import com.jetbrains.cidr.project.workspace.CidrWorkspace
+import com.jetbrains.cidr.project.workspace.CidrWorkspaceListener
 import kotlinx.coroutines.flow.*
-import java.io.FileNotFoundException
-import kotlin.io.path.Path
 
-private fun CPPEnvironment.toLocalVFS(path: String): VirtualFile? {
-    val instance = VirtualFileManager.getInstance()
-    return toLocalPathAndCopyIfDoesNotExist(
-        path
-    )?.let { localPath ->
-        instance.findFileByNioPath(Path(localPath))
-    }
-}
-
-
+/**
+ * Provides the compilation commands LLVM's CMake generated for the active CMake profile.
+ */
 class CMakeTableGenCompilationCommandsProvider : TableGenCompilationCommandsProvider {
 
-    companion object {
-        private val LOGGER = logger<CMakeTableGenCompilationCommandsProvider>()
-    }
+    override val id: String
+        get() = "cmake"
 
-    private enum class VFSChange {
-        IncludeChanges, CompileCommandChange,
-    }
+    override val displayName: String
+        get() = MyBundle.message("tableGen.compilationCommands.cmake")
 
-    override fun getCompilationCommandsFlow(project: Project): Flow<CompilationCommandsState> {
-        // React to VCS changes that might create, move or delete one of the files returned by the flow.
-        val vfsChangeFlow = project.messageBus.subscribeAsFlow(VirtualFileManager.VFS_CHANGES) {
-            send(VFSChange.IncludeChanges)
-            send(VFSChange.CompileCommandChange)
-            object : BulkFileListener {
-                override fun after(events: List<VFileEvent>) {
-                    events.forEach {
-                        when (it) {
-                            is VFileCreateEvent -> if (it.isDirectory) trySend(VFSChange.IncludeChanges)
-                            else if (it.childName == COMPILE_COMMANDS_FILE_NAME) trySend(VFSChange.CompileCommandChange)
+    override fun isApplicableFlow(project: Project): Flow<Boolean> =
+        project.messageBus.subscribeAsFlow(CidrWorkspaceListener.TOPIC) {
+            send(Unit)
+            object : CidrWorkspaceListener {
+                override fun initialized(workspace: CidrWorkspace) {
+                    trySend(Unit)
+                }
 
-                            is VFileMoveEvent -> if (it.file.isDirectory) trySend(VFSChange.IncludeChanges)
-                            else if (it.file.name == COMPILE_COMMANDS_FILE_NAME) trySend(VFSChange.CompileCommandChange)
-
-                            is VFileDeleteEvent -> if (it.file.isDirectory) trySend(VFSChange.IncludeChanges)
-                            else if (it.file.name == COMPILE_COMMANDS_FILE_NAME) trySend(VFSChange.CompileCommandChange)
-
-                            is VFileContentChangeEvent -> {
-                                if (it.file.name == COMPILE_COMMANDS_FILE_NAME) trySend(VFSChange.CompileCommandChange)
-                            }
-                        }
-                    }
+                override fun shutdown(workspace: CidrWorkspace) {
+                    trySend(Unit)
                 }
             }
-        }
-        val compileCommandsChangeFlow = vfsChangeFlow.filter { it == VFSChange.CompileCommandChange }
-        val includeChangesFlow = vfsChangeFlow.filter { it == VFSChange.IncludeChanges }
+        }.map { project.service<CMakeWorkspace>().isLinked }.distinctUntilChanged()
 
-        return project.service<CMakeActiveProfileService>().profileFlow.filterNotNull()
-            .combine(compileCommandsChangeFlow) { profile, _ ->
-                profile.generationDir.resolve(COMPILE_COMMANDS_FILE_NAME) to profile.environment
-            }.transform { (file, env) ->
-                if (env == null) return@transform
-
-                try {
-                    val result = file.inputStream().use { readCompilationCommands(it) }
-                    emit(result to env)
-                } catch (_: FileNotFoundException) {
-                    // Swallow completely.
-                    emit(emptyList<FileInfoDto>() to env)
-                } catch (e: Throwable) {
-                    // Rethrow cancellations.
-                    rethrowIfControlFlow(e)
-
-                    // Otherwise just warn.
-                    LOGGER.warn(e)
-                }
-            }.distinctUntilChanged().combine(includeChangesFlow) { (dtos, env), _ ->
-                val map = dtos.flatMap { dto ->
-                    val virtualFile = env.toLocalVFS(dto.filepath)
-                    if (virtualFile == null) {
-                        LOGGER.warn("failed to find virtual file for ${dto.filepath}")
-                        return@flatMap emptyList()
-                    }
-
-                    listOf(
-                        virtualFile to IncludePaths(
-                            dto.includes.split(
-                                ';'
-                            ).flatMap {
-                                val virtualFile = env.toLocalVFS(it)
-                                if (virtualFile == null) {
-                                    LOGGER.warn("failed to find virtual file for $it")
-                                    return@flatMap emptyList()
-                                }
-                                listOf(virtualFile)
-                            })
-                    )
-                }.associate { it }
-                CompilationCommandsState(map)
-            }
-    }
+    override fun getCompilationCommandsFlow(project: Project): Flow<CompilationCommandsState> =
+        project.service<CMakeActiveProfileService>().profileFlow.mapNotNull { profile ->
+            val environment = profile?.environment ?: return@mapNotNull null
+            CompilationCommandsFile(
+                profile.generationDir.resolve(COMPILE_COMMANDS_FILE_NAME),
+                environment::toLocalPathAndCopyIfDoesNotExist
+            )
+        }.readCompilationCommands(project)
 }

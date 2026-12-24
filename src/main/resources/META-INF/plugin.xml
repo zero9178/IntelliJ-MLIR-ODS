@@ -6,6 +6,7 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends optional="true" config-file="com.github.zero9178.mlirods-clion.xml">com.intellij.clion.cmake</depends>
+    <depends optional="true" config-file="com.github.zero9178.mlirods-compdb.xml">com.intellij.clion-compdb</depends>
     <dependencies>
         <module name="intellij.platform.langInjection"/>
     </dependencies>
@@ -161,12 +162,24 @@
                 implementation="com.github.zero9178.mlirods.language.TableGenNoContextNotificationProvider"/>
         <postStartupActivity
                 implementation="com.github.zero9178.mlirods.model.TableGenWorkspaceModelStartup"/>
+        <projectConfigurable parentId="language"
+                             id="com.github.zero9178.mlirods.settings"
+                             bundle="messages.MyBundle"
+                             key="tableGen.settings.displayName"
+                             nonDefaultProject="true"
+                             instance="com.github.zero9178.mlirods.model.TableGenConfigurable"/>
         <errorHandler implementation="com.intellij.diagnostic.JetBrainsMarketplaceErrorReportSubmitter"/>
     </extensions>
 
     <extensions defaultExtensionNs="org.intellij.intelliLang">
         <languageSupport implementation="com.github.zero9178.mlirods.language.TableGenLanguageInjectionSupport"/>
         <injectionConfig config="injections.xml"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.github.zero9178.mlirods">
+        <compilationCommandsProvider
+                id="file" order="last"
+                implementation="com.github.zero9178.mlirods.model.FileCompilationCommandsProvider"/>
     </extensions>
 
     <extensionPoints>

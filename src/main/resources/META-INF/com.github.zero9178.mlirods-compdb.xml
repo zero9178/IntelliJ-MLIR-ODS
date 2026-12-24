@@ -1,0 +1,7 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.github.zero9178.mlirods">
+        <compilationCommandsProvider
+                id="compdb" order="after cmake"
+                implementation="com.github.zero9178.mlirods.compdb.CompDBTableGenCompilationCommandsProvider"/>
+    </extensions>
+</idea-plugin>
