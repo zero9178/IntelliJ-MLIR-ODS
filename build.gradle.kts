@@ -30,7 +30,14 @@ kotlin {
 
 // Configure project's dependencies
 repositories {
-    mavenCentral()
+    mavenCentral {
+        content {
+            // Part of the IDE and only known to the repositories of the IntelliJ Platform Gradle Plugin. Asking Maven
+            // Central regardless fails the build whenever it is unavailable or limits the rate of requests.
+            excludeGroup("bundledPlugin")
+            excludeGroup("bundledModule")
+        }
+    }
 
     // IntelliJ Platform Gradle Plugin Repositories Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-repositories-extension.html
     intellijPlatform {

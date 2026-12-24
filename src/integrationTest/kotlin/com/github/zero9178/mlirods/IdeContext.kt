@@ -52,6 +52,14 @@ internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, needsU
         pluginConfigurator.installPluginFromPath(Path(System.getProperty("path.to.build.plugin")))
         pluginConfigurator.installPluginFromDir(Path(System.getProperty("integration.test.plugin")))
         addProjectToTrustedLocations()
+        // The plugin does not need anything a subscription is required for. Not having the IDE load these features also
+        // makes the tests independent of whether the machine has a license.
+        disableUltimateModule()
+        // An IDE with a user interface otherwise starts a trial for new users. Doing so loads all plugins requiring a
+        // subscription while the test is already running, which closes any dialog it is interacting with.
+        removeMigrateConfigAndCreateStubFile()
+        // Existing users are greeted by a modal dialog offering a tour of the user interface instead.
+        applyVMOptionsPatch { addSystemProperty("ide.experimental.ui.onboarding", false) }
         // Without any user interface by default. Showing it is of use when debugging the test.
         if (!needsUi && System.getProperty("integration.test.headless").toBoolean())
             applyVMOptionsPatch { inHeadlessMode() }
