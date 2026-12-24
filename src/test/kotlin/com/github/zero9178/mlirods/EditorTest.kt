@@ -168,6 +168,33 @@ class EditorTest : BasePlatformTestCase() {
         "// Hello<caret>", '\n', "// Hello\n<caret>"
     )
 
+    fun `test enter after unterminated block comment closes it`() = doTestTyping(
+        """
+        /*<caret>
+        def A;
+        """.trimIndent(), '\n', """
+        /*
+        <caret>
+         */
+        def A;
+        """.trimIndent()
+    )
+
+    fun `test enter within closed nested block comment does not close it again`() = doTestTyping(
+        """
+        /*
+          /* Hello */
+          World<caret>
+        */
+        """.trimIndent(), '\n', """
+        /*
+          /* Hello */
+          World
+          <caret>
+        */
+        """.trimIndent()
+    )
+
     fun `test enter within block comment with asterisks continues them`() = doTestTyping(
         """
         class Foo {
