@@ -93,6 +93,25 @@ class SemanticTokensAnnotatorTest : BasePlatformTestCase() {
         myFixture.checkHighlighting(false, true, false)
     }
 
+    fun `test documentation comments`() {
+        IndexingTestUtil.waitUntilIndexesAreReady(project)
+
+        myFixture.configureByText(
+            "test.td", """
+            // Detached.
+
+            <text_attr textAttributesKey="TABLEGEN_DOC_COMMENT">/// Multiple lines
+            /* and kinds. */</text_attr>
+            class A { // Trailing.
+                <text_attr textAttributesKey="TABLEGEN_DOC_COMMENT">// Field.</text_attr>
+                int <text_attr textAttributesKey="TABLEGEN_FIELD">i</text_attr> = 0;
+                // Not documentation.
+            }
+        """.trimIndent()
+        )
+        myFixture.checkHighlighting(false, true, false)
+    }
+
     fun `test broken let`() {
         myFixture.configureByText(
             "test.td", """
