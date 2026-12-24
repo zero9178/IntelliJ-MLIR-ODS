@@ -64,7 +64,7 @@ interface TableGenClassStatementEx : PsiNameIdentifierOwner, NavigationItem, Tab
                 GlobalSearchScope.allScope(project)
             ).asSequence().filter {
                 it.baseClassRefs.any { ref ->
-                    ref.referencedDefinitionBlocking(context) == this
+                    ref.referencedClassBlocking(context) == this
                 }
             }.toList()
         }.asSequence()

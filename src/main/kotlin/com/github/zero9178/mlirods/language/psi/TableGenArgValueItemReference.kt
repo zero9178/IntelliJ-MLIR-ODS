@@ -55,7 +55,7 @@ class TableGenArgValueItemReference(element: TableGenArgValueItem) :
             element, context, "template argument", onCycle = { null }
         ) lookup@{ element ->
             val classRef = element.parentOfType<TableGenAbstractClassRef>() ?: return@lookup null
-            val targetClass = classRef.referencedDefinition(context) ?: return@lookup null
+            val targetClass = classRef.referencedClass(context) ?: return@lookup null
 
             if (element.isNamedArgument) {
                 val identifierName = element.identifierName

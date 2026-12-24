@@ -7,6 +7,7 @@ import com.github.zero9178.mlirods.language.psi.*
 import com.github.zero9178.mlirods.language.stubs.impl.TableGenIdentifierElementStub
 import com.github.zero9178.mlirods.language.types.*
 import com.github.zero9178.mlirods.language.values.*
+import com.github.zero9178.mlirods.model.TableGenCompilationContext
 import com.intellij.extapi.psi.ASTDelegatePsiElement
 import com.intellij.extapi.psi.ASTWrapperPsiElement
 import com.intellij.extapi.psi.StubBasedPsiElementBase
@@ -280,31 +281,27 @@ class TableGenPsiImplUtil {
             TableGenItemPresentation(element, MyIcons.TableGenClass)
 
         @JvmStatic
-        fun toType(element: TableGenBitTypeNode) = TableGenBitType
+        fun toTypeBlocking(element: TableGenBitTypeNode, context: TableGenCompilationContext) = TableGenBitType
 
         @JvmStatic
-        fun toType(element: TableGenIntTypeNode) = TableGenIntType
+        fun toTypeBlocking(element: TableGenIntTypeNode, context: TableGenCompilationContext) = TableGenIntType
 
         @JvmStatic
-        fun toType(element: TableGenStringTypeNode) = TableGenStringType
+        fun toTypeBlocking(element: TableGenStringTypeNode, context: TableGenCompilationContext) = TableGenStringType
 
         @JvmStatic
-        fun toType(element: TableGenDagTypeNode) = TableGenDagType
+        fun toTypeBlocking(element: TableGenDagTypeNode, context: TableGenCompilationContext) = TableGenDagType
 
         @JvmStatic
-        fun toType(element: TableGenCodeTypeNode) = TableGenStringType
+        fun toTypeBlocking(element: TableGenCodeTypeNode, context: TableGenCompilationContext) = TableGenStringType
 
         @JvmStatic
-        fun toType(element: TableGenBitsTypeNode) =
+        fun toTypeBlocking(element: TableGenBitsTypeNode, context: TableGenCompilationContext) =
             TableGenBitsType(element.integer?.let { getIntegerValue(it) })
 
         @JvmStatic
-        fun toType(element: TableGenListTypeNode) = element.typeNode?.let {
-            TableGenListType(it.toType())
-        } ?: TableGenUnknownType
-
-        @JvmStatic
-        fun toType(element: TableGenTypeIdentifierNode) = TableGenRecordType.create(element)
+        fun toTypeBlocking(element: TableGenTypeIdentifierNode, context: TableGenCompilationContext) =
+            TableGenRecordType.create(element)
 
         @JvmStatic
         fun evaluateAtomic(element: TableGenIntegerValueNode): TableGenIntegerValue? {

@@ -72,13 +72,13 @@ class TableGenEvaluationContext private constructor(
             // 'allArgToTemplateArgMapping' only binds the template arguments of the base classes of the
             // instantiated class. Its own are bound by this instantiation alone and default to values of the
             // instantiated class.
-                ?: (instantiation.referencedDefinition(compilationContext)
+                ?: (instantiation.referencedClass(compilationContext)
                     ?.allArgToTemplateArgMapping(compilationContext)
                     ?.get(decl) ?: decl.valueNode)?.evaluate(this)
                 ?: TableGenUnknownValue
         },
         { fieldName ->
-            evaluateFieldAssignments(instantiation.referencedDefinition(compilationContext), fieldName)
+            evaluateFieldAssignments(instantiation.referencedClass(compilationContext), fieldName)
         })
 
     /**

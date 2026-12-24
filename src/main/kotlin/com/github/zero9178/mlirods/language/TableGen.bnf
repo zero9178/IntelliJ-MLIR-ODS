@@ -671,45 +671,45 @@ type_node ::= bit_type_node
 }
 bit_type_node ::= 'bit' {
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenBitTypeNodeStubElementType"
 }
 int_type_node ::= 'int' {
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenIntTypeNodeStubElementType"
 }
 string_type_node ::= 'string' {
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenStringTypeNodeStubElementType"
 }
 dag_type_node ::= 'dag' {
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDagTypeNodeStubElementType"
 }
 code_type_node ::= 'code' {
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenCodeTypeNodeStubElementType"
 }
 bits_type_node ::= 'bits' '<' INTEGER '>' {
     pin=1
     methods=[
-        toType
+        toTypeBlocking
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenBitsTypeNodeStubElementType"
 }
 list_type_node ::= 'list' '<' type_node '>' {
     pin=1
-    methods=[
-        toType
+    implements=[
+        "com.github.zero9178.mlirods.language.psi.impl.TableGenListTypeNodeEx"
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenListTypeNodeStubElementType"
 }
@@ -723,7 +723,7 @@ type_identifier_node ::= IDENTIFIER {
         getClassName
         getReference
         toString
-        toType
+        toTypeBlocking
     ]
     implements=[
         abstract_class_ref
