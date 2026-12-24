@@ -732,23 +732,26 @@ class TypeComputationTest : BasePlatformTestCase() {
     // than called, making the depth of the hierarchy a matter of the heap rather than the stack.
     fun `test common type of long class chain does not overflow the stack`() {
         val chain = (1..<1000).joinToString("\n") { "class C$it : C${it - 1};" }
-        myFixture.configureByText(
-            "test.td", """
+        val type = typeAtCaret(
+            """
             |class C0;
             |$chain
             |def D : C999;
             |defvar <caret>v = !if(1, D, C0<>);
-        """.trimMargin()
+        """.trimMargin(), onSmallStack = true
         )
-        val statement = requireNotNull(myFixture.elementAtCaret.parentOfType<TableGenDefvarStatement>(withSelf = true))
-        val context = TableGenCompilationContext.activeFor(statement)
-        assertEquals("C0", computeOnSmallStack { statement.valueNode!!.typeBlocking(context) }.toString())
+        assertEquals("C0", type.toString())
     }
 
-    private fun typeAtCaret(source: String): TableGenType? {
+    /**
+     * Returns the type of the 'defvar' at the caret within [source], computed on a small stack if [onSmallStack], see
+     * [computeOnSmallStack].
+     */
+    private fun typeAtCaret(source: String, onSmallStack: Boolean = false): TableGenType? {
         myFixture.configureByText("test.td", source)
         val statement = requireNotNull(myFixture.elementAtCaret.parentOfType<TableGenDefvarStatement>(withSelf = true))
-        return statement.valueNode?.typeBlocking(TableGenCompilationContext.activeFor(statement))
+        val compute = { statement.valueNode?.typeBlocking(TableGenCompilationContext.activeFor(statement)) }
+        return if (onSmallStack) computeOnSmallStack { checkNotNull(compute()) } else compute()
     }
 
     fun doTest(source: String, expectedType: TableGenType) {

@@ -58,7 +58,7 @@ internal suspend fun computeTypeOf(
     // Without an explicit element type, the element type is the one all elements can be used as.
     // Like '?', an empty list adopts the element type expected by its context, making undef the neutral start.
     is TableGenListInitValueNode -> TableGenListType(
-        element.typeNode?.toType()
+        element.typeNode?.toType(context)
             ?: typesOf(element.valueNodeList, context)
                 .fold<_, TableGenType>(TableGenUndefType) { t1, t2 -> commonType(t1, t2, context) }
     )
@@ -224,7 +224,7 @@ private suspend fun typeOfBangOperator(
 ): TableGenType {
     val operands = element.valueNodeList
     // The optional type argument of e.g. '!getdagarg<int>'.
-    val typeArgument = element.typeNode?.toType()
+    val typeArgument = element.typeNode?.toType(context)
     return when (element.operator ?: return TableGenUnknownType) {
         // Comparisons yield a single bit rather than an 'int'.
         EQ, NE, LE, LT, GE, GT, MATCH -> TableGenBitType

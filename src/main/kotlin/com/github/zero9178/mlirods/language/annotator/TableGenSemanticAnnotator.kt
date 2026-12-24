@@ -32,7 +32,7 @@ import com.intellij.psi.PsiNameIdentifierOwner
 private fun checkArguments(
     element: TableGenAbstractClassRef, holder: AnnotationHolder, context: TableGenCompilationContext
 ) {
-    val targetClass = element.referencedDefinitionBlocking(context) ?: return
+    val targetClass = element.referencedClassBlocking(context) ?: return
 
     // Entered once per class reference, with the types and declarations requested one after the other: almost every
     // argument is a literal or an identifier, whose type costs less than a coroutine of its own would.

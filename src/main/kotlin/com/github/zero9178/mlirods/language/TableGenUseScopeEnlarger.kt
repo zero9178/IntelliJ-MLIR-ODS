@@ -10,6 +10,16 @@ import com.intellij.psi.search.SearchScope
 import com.intellij.psi.search.UseScopeEnlarger
 
 /**
+ * Returns true if [element] is a definition that TableGen files including it may refer to by name.
+ */
+internal fun isReferenceableDefinition(element: PsiElement) = when (element) {
+    is TableGenClassStatement, is TableGenMulticlassStatement, is TableGenIdentifierElement,
+    is TableGenDefineDirective -> true
+
+    else -> false
+}
+
+/**
  * Widens the use scope of TableGen definitions to all TableGen files.
  *
  * A definition is referenced by every file transitively including it, which is unrelated to the module a file belongs
@@ -22,13 +32,8 @@ import com.intellij.psi.search.UseScopeEnlarger
  * Restricting to TableGen files keeps the scope as small as still sound, as only they can reference a definition.
  */
 internal class TableGenUseScopeEnlarger : UseScopeEnlarger() {
-    override fun getAdditionalUseScope(element: PsiElement): SearchScope? = when (element) {
-        is TableGenClassStatement, is TableGenMulticlassStatement, is TableGenIdentifierElement,
-        is TableGenDefineDirective ->
-            GlobalSearchScope.getScopeRestrictedByFileTypes(
-                GlobalSearchScope.allScope(element.project), TableGenFileType.INSTANCE
-            )
-
-        else -> null
-    }
+    override fun getAdditionalUseScope(element: PsiElement): SearchScope? =
+        if (isReferenceableDefinition(element)) GlobalSearchScope.getScopeRestrictedByFileTypes(
+            GlobalSearchScope.allScope(element.project), TableGenFileType.INSTANCE
+        ) else null
 }

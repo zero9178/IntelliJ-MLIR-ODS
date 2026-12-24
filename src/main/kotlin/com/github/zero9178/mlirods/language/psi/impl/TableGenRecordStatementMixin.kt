@@ -40,7 +40,7 @@ abstract class TableGenRecordStatementMixin<StubT : StubElement<*>> : StubBasedP
         // depth of the class hierarchy.
         val inherited = coroutineScope {
             baseClassRefs.toList().map { ref ->
-                async { ref.referencedDefinition(context)?.allFieldsByName(context)?.values?.map { IdMapEntry(it, ref) } }
+                async { ref.referencedClass(context)?.allFieldsByName(context)?.values?.map { IdMapEntry(it, ref) } }
             }.awaitAll()
         }
         // A field body item redefining a field is found as the defining field body item, like every other reference
