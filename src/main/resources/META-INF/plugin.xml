@@ -137,6 +137,10 @@
                 implementation="com.github.zero9178.mlirods.language.documentation.TableGenDocumentationTargetProvider"/>
         <platform.backend.documentation.linkHandler
                 implementation="com.github.zero9178.mlirods.language.documentation.TableGenDocumentationLinkHandler"/>
+        <platform.backend.documentation.targetProvider
+                implementation="com.github.zero9178.mlirods.language.documentation.TableGenBangOperatorDocumentationTargetProvider"/>
+        <platform.backend.documentation.lookupElementTargetProvider
+                implementation="com.github.zero9178.mlirods.language.documentation.TableGenBangOperatorLookupDocumentationTargetProvider"/>
         <annotator language="TableGen"
                    implementationClass="com.github.zero9178.mlirods.language.annotator.TableGenSyntaxAnnotator"
         />
