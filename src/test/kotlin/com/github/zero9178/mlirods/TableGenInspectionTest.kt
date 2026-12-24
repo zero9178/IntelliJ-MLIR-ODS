@@ -69,13 +69,13 @@ class TableGenInspectionTest : BasePlatformTestCase() {
         myFixture.configureByText(
             "test.td", """
             class Base {
-                int x = 0;
+              int x = 0;
             }
 
             class Derived : Base {
-                // Documentation
-                // of x.
-                int <caret>x = 1;
+              // Documentation
+              // of x.
+              int <caret>x = 1;
             }
         """.trimIndent()
         )
@@ -83,13 +83,13 @@ class TableGenInspectionTest : BasePlatformTestCase() {
         myFixture.checkResult(
             """
             class Base {
-                int x = 0;
+              int x = 0;
             }
 
             class Derived : Base {
-                // Documentation
-                // of x.
-                let x = 1;
+              // Documentation
+              // of x.
+              let x = 1;
             }
         """.trimIndent()
         )
@@ -99,11 +99,11 @@ class TableGenInspectionTest : BasePlatformTestCase() {
         myFixture.configureByText(
             "test.td", """
             class Base {
-                int x = 0;
+              int x = 0;
             }
 
             class Derived : Base {
-                int x<caret> = 1;
+              int x<caret> = 1;
             }
         """.trimIndent()
         )
@@ -112,11 +112,11 @@ class TableGenInspectionTest : BasePlatformTestCase() {
         myFixture.checkResult(
             """
             class Base {
-                int x = 0;
+              int x = 0;
             }
 
             class Derived : Base {
-                let x = 1;
+              let x = 1;
             }
         """.trimIndent()
         )
