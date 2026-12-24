@@ -14,7 +14,7 @@ Features:
 * Syntax highlighting, brace matching, code folding and breadcrumbs.
 * Code completion for fields, keywords, bang operators and for classes and definitions from other files.
 * Navigation to definitions, find usages, rename, go-to-class and go-to-symbol, parameter info and gutter markers for
-  inherited classes and overridden field assignments.
+  class definitions, inherited classes and overridden field assignments.
 * Quick documentation showing an element's definition together with its doc comment.
 * Error highlighting and inspections for syntax mistakes, unresolved references, unknown fields and mismatched template
   arguments.

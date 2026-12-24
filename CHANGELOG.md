@@ -18,6 +18,7 @@
   documentation, continues the comment on the new line.
 - Pressing enter after the `/*` of an unclosed block comment on its own line adds the closing `*/`.
 - An unclosed block comment is reported as an error and, as in TableGen, extends to the end of the file.
+- A gutter icon next to a class declaration, e.g. `class Pred;`, navigates to the definition of the class.
 
 ### Changed
 
