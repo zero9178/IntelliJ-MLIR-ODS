@@ -20,4 +20,7 @@ object MyIcons {
 
     @JvmField
     val TableGenDerivedClass = IconLoader.getIcon("/icons/tablegen-derivedClass.svg", javaClass)
+
+    @JvmField
+    val TableGenClassDefinition = IconLoader.getIcon("/icons/tablegen-classDefinition.svg", javaClass)
 }

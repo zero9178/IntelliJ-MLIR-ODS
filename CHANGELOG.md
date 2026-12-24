@@ -20,6 +20,7 @@
 - Comments that document a definition, i.e. are shown in its quick documentation, are highlighted in the color of
   documentation comments. The color can be changed in the TableGen color settings.
 - An unclosed block comment is reported as an error and, as in TableGen, extends to the end of the file.
+- A gutter icon next to a class declaration, e.g. `class Pred;`, navigates to the definition of the class.
 
 ### Changed
 
