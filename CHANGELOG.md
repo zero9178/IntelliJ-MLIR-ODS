@@ -14,6 +14,8 @@
   build system.
 - Pressing enter within a comment continues it. The text following the caret in a `//` or `///` comment is moved into a
   comment of the same kind, and in a block comment whose lines start with `*` the new line starts with one too.
+- Pressing enter at the end of a `//` or `///` comment that documents a definition, i.e. is shown in its quick
+  documentation, continues the comment on the new line.
 - Pressing enter after the `/*` of an unclosed block comment on its own line adds the closing `*/`.
 - An unclosed block comment is reported as an error and, as in TableGen, extends to the end of the file.
 

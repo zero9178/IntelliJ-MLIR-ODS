@@ -168,6 +168,115 @@ class EditorTest : BasePlatformTestCase() {
         "// Hello<caret>", '\n', "// Hello\n<caret>"
     )
 
+    fun `test enter at end of documentation comment continues it`() = doTestTyping(
+        """
+        /// Hello<caret>
+        class Foo;
+        """.trimIndent(), '\n', """
+        /// Hello
+        /// <caret>
+        class Foo;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of double slash documentation comment continues it`() = doTestTyping(
+        """
+        // Hello<caret>
+        def Foo;
+        """.trimIndent(), '\n', """
+        // Hello
+        // <caret>
+        def Foo;
+        """.trimIndent()
+    )
+
+    fun `test enter between lines of documentation comment continues it`() = doTestTyping(
+        """
+        /// Hello<caret>
+        /// World
+        class Foo;
+        """.trimIndent(), '\n', """
+        /// Hello
+        /// <caret>
+        /// World
+        class Foo;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of indented documentation comment keeps indentation`() = doTestTyping(
+        """
+        class Foo {
+          ///   Hello<caret>
+          int x = 0;
+        }
+        """.trimIndent(), '\n', """
+        class Foo {
+          ///   Hello
+          ///   <caret>
+          int x = 0;
+        }
+        """.trimIndent()
+    )
+
+    fun `test enter in empty documentation comment continues it`() = doTestTyping(
+        """
+        ///<caret>
+        class Foo;
+        """.trimIndent(), '\n', """
+        ///
+        /// <caret>
+        class Foo;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of documentation comment within if without braces continues it`() = doTestTyping(
+        """
+        if true then
+          // Hello<caret>
+          def A;
+        """.trimIndent(), '\n', """
+        if true then
+          // Hello
+          // <caret>
+          def A;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of comment detached from definition does not continue it`() = doTestTyping(
+        """
+        /// Hello<caret>
+
+        class Foo;
+        """.trimIndent(), '\n', """
+        /// Hello
+        <caret>
+
+        class Foo;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of comment trailing code does not continue it`() = doTestTyping(
+        """
+        class Foo; // Hello<caret>
+        class Bar;
+        """.trimIndent(), '\n', """
+        class Foo; // Hello
+        <caret>
+        class Bar;
+        """.trimIndent()
+    )
+
+    fun `test enter at end of comment of undocumented statement does not continue it`() = doTestTyping(
+        """
+        // Hello<caret>
+        assert true, "";
+        """.trimIndent(), '\n', """
+        // Hello
+        <caret>
+        assert true, "";
+        """.trimIndent()
+    )
+
     fun `test enter after unterminated block comment closes it`() = doTestTyping(
         """
         /*<caret>

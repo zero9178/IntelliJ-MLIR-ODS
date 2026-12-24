@@ -35,7 +35,7 @@ abstract class TableGenClassStatementMixin : TableGenRecordStatementMixin<TableG
     }
 
     override fun getTextOffset(): Int {
-        return nameIdentifier?.textOffset ?: super.getTextOffset()
+        return nameIdentifier?.textOffset ?: startOffsetSkippingDocumentation
     }
 
     override fun classStatementsBefore(withSelf: Boolean): Sequence<TableGenClassStatement> {

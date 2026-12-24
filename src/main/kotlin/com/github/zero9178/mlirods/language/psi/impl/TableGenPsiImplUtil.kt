@@ -228,12 +228,14 @@ class TableGenPsiImplUtil {
         }
 
         /**
-         * Returns the absolute offset used to navigate to [element].
-         * Always returns the offset of the identifier.
+         * Returns the absolute offset used to navigate to [element]: that of its identifier or, if it has none, its start
+         * without any documentation.
          */
         @JvmStatic
         fun getTextOffset(element: TableGenIdentifierElement): Int {
-            return element.nameIdentifier?.textOffset ?: element.startOffset
+            return element.nameIdentifier?.textOffset
+                ?: (element as? TableGenDocumentedElement)?.startOffsetSkippingDocumentation
+                ?: element.startOffset
         }
 
         @JvmStatic

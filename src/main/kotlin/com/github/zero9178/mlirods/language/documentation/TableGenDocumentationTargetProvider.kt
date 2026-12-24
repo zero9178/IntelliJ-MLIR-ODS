@@ -15,7 +15,7 @@ import com.intellij.psi.createSmartPointer
  */
 internal class TableGenDocumentationTargetProvider : PsiDocumentationTargetProvider {
     override fun documentationTarget(element: PsiElement, originalElement: PsiElement?): DocumentationTarget? {
-        if (!isDocumentedTableGenElement(element)) return null
+        if (!hasQuickDocumentation(element)) return null
 
         return TableGenDocumentationTarget(element)
     }
@@ -38,9 +38,8 @@ internal class TableGenDocumentationTarget(val element: PsiElement) : Documentat
     override val navigatable: Navigatable?
         get() = element as? Navigatable
 
-    override fun computeDocumentation(): DocumentationResult? = generateDocumentation(element)?.let {
-        DocumentationResult.documentation(it)
-    }
+    override fun computeDocumentation(): DocumentationResult =
+        DocumentationResult.documentation(generateDocumentation(element))
 
-    override fun computeDocumentationHint(): String? = generateDocumentation(element)
+    override fun computeDocumentationHint(): String = generateDocumentation(element)
 }

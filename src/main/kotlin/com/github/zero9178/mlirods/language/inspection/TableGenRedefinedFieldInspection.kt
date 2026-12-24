@@ -59,6 +59,12 @@ object ConvertToLetQuickFix : LocalQuickFix {
         val field = descriptor.psiElement.parentOfType<TableGenFieldBodyItem>(true) ?: return
         val fieldName = field.fieldName ?: return
         val value = field.valueNode ?: return
+        // The documentation is part of the field but should outlive it.
+        field.docComment?.let {
+            field.parent.addRangeBefore(it.firstChild, it.lastChild, field)
+            // Always the line break separating the documentation from what it documents.
+            field.parent.addBefore(it.nextSibling, field)
+        }
         field.replace(createLetBodyItem(project, fieldName, value.text))
     }
 }

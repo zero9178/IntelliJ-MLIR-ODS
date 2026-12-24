@@ -36,6 +36,8 @@
         <typedHandler implementation="com.github.zero9178.mlirods.language.insertion.TableGenTypedHandlerDelegate"/>
         <commentCompleteHandler
                 implementation="com.github.zero9178.mlirods.language.insertion.TableGenCommentCompleteHandler"/>
+        <enterHandlerDelegate
+                implementation="com.github.zero9178.mlirods.language.insertion.TableGenDocumentationCommentEnterHandler"/>
         <backspaceHandlerDelegate
                 implementation="com.github.zero9178.mlirods.language.insertion.TableGenBackspaceHandlerDelegate"/>
         <highlightVisitor

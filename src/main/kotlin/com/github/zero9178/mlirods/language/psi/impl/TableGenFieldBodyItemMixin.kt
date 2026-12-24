@@ -46,7 +46,7 @@ abstract class TableGenFieldBodyItemMixin : StubBasedPsiElementBase<TableGenFiel
     override fun typeBlocking(context: TableGenCompilationContext): TableGenType = typeNode.toType()
 
     override fun getTextOffset(): Int {
-        return nameIdentifier?.textOffset ?: super.getTextOffset()
+        return nameIdentifier?.textOffset ?: startOffsetSkippingDocumentation
     }
 
     override fun getReference() = TableGenFieldRedefinitionReference(this)

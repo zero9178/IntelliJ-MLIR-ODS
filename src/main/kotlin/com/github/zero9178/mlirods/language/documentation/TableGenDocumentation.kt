@@ -9,6 +9,7 @@ import com.github.zero9178.mlirods.language.generated.psi.TableGenForeachIterato
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefvarStatement
+import com.github.zero9178.mlirods.language.generated.psi.TableGenDocumentedElement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenFieldBodyItem
 import com.github.zero9178.mlirods.language.generated.psi.TableGenBinaryIntegerValueNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenBoolValueNode
@@ -47,56 +48,12 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.elementType
 
 /**
- * Returns true if quick documentation should be offered for [element].
+ * Returns true if quick documentation should be offered for [element]. Besides the elements that can be documented by a
+ * comment these are the variables of loops and bang operators, for which it shows their definition and type.
  */
-internal fun isDocumentedTableGenElement(element: PsiElement): Boolean = when (element) {
-    is TableGenClassStatement, is TableGenMulticlassStatement, is TableGenDefStatement,
-    is TableGenDefvarStatement, is TableGenFieldBodyItem, is TableGenForeachIterator,
-    is TableGenBangOperatorDefinition -> true
-
-    else -> false
-}
-
-/**
- * Returns the comments making up the documentation of [element] in source order.
- *
- * These are the comments of the contiguous comment block ending on the line directly above [element]. A blank line
- * detaches a comment block from the element, and a comment sharing a line with preceding code trails that code
- * rather than documenting [element].
- */
-private fun documentationComments(element: PsiElement): List<PsiComment> = buildList {
-    var current = element.prevSibling
-    // Each comment of the block must be separated from what follows it by exactly one line break.
-    while (current is PsiWhiteSpace && StringUtil.countNewLines(current.text) == 1) {
-        val comment = current.prevSibling as? PsiComment ?: break
-        val beforeComment = comment.prevSibling
-        if (beforeComment != null && (beforeComment !is PsiWhiteSpace || !beforeComment.textContains('\n'))) break
-        add(comment)
-        current = beforeComment
-    }
-}.asReversed()
-
-/**
- * Returns the text lines of [comment] with the comment syntax stripped.
- */
-private fun commentContentLines(comment: PsiComment): List<String> =
-    if (comment.elementType == TableGenTypes.LINE_COMMENT) {
-        listOf(comment.text.trimStart('/').removePrefix(" "))
-    } else {
-        comment.text.removePrefix("/*").removeSuffix("*/").lines().map {
-            it.trim().trimStart('*').removePrefix(" ")
-        }
-    }
-
-/**
- * Returns the documentation of [element] as Markdown text or null if it has none.
- */
-private fun documentationMarkdown(element: PsiElement): String? {
-    val lines = documentationComments(element).flatMap(::commentContentLines)
-    if (lines.all { it.isBlank() }) return null
-
-    return lines.joinToString("\n")
-}
+internal fun hasQuickDocumentation(element: PsiElement): Boolean =
+    element is TableGenDocumentedElement || element is TableGenForeachIterator ||
+            element is TableGenBangOperatorDefinition
 
 /**
  * Returns true if [value] is a single atom that can be rendered in a definition line as is.
@@ -145,7 +102,7 @@ private class DefinitionBuilder(val context: TableGenCompilationContext) {
      */
     fun appendName(name: String, target: PsiElement?): DefinitionBuilder {
         append(name)
-        if (name.isNotEmpty() && target != null && isDocumentedTableGenElement(target))
+        if (name.isNotEmpty() && target != null && hasQuickDocumentation(target))
             links += DefinitionLink(TextRange(text.length - name.length, text.length), target)
         return this
     }
@@ -160,8 +117,8 @@ private class DefinitionBuilder(val context: TableGenCompilationContext) {
         )
 
     /**
-     * Appends the source of [element] with all whitespace collapsed to a single space, linking every name within it
-     * that refers to a documented element.
+     * Appends the source of [element] with all whitespace and comments collapsed to a single space, linking every
+     * name within it that refers to a documented element.
      */
     fun appendSource(element: PsiElement): DefinitionBuilder {
         var child = element.firstChild
@@ -177,7 +134,7 @@ private class DefinitionBuilder(val context: TableGenCompilationContext) {
     }
 
     private fun appendSourceLeaf(leaf: PsiElement) {
-        if (leaf is PsiWhiteSpace) {
+        if (leaf is PsiWhiteSpace || leaf is PsiComment) {
             pendingSpace = text.isNotEmpty()
             return
         }
@@ -372,22 +329,16 @@ internal fun resolveDocumentationLink(element: PsiElement, url: String): PsiElem
 }
 
 /**
- * Renders the quick documentation HTML for [element], consisting of its definition and the comment block directly
- * preceding it. Names within the definition link to the documentation of the elements they refer to. Returns null for
- * elements no documentation should be shown for.
+ * Renders the quick documentation HTML for [element], consisting of its definition and the comments documenting it. Names within the definition link to the documentation of the elements they refer to.
  */
-internal fun generateDocumentation(element: PsiElement): String? {
-    if (!isDocumentedTableGenElement(element)) return null
+internal fun generateDocumentation(element: PsiElement): String = buildString {
+    append(DocumentationMarkup.DEFINITION_START)
+    appendDefinition(element.project, definition(element))
+    append(DocumentationMarkup.DEFINITION_END)
 
-    return buildString {
-        append(DocumentationMarkup.DEFINITION_START)
-        appendDefinition(element.project, definition(element))
-        append(DocumentationMarkup.DEFINITION_END)
-
-        documentationMarkdown(element)?.let {
-            append(DocumentationMarkup.CONTENT_START)
-            append(DocMarkdownToHtmlConverter.convert(element.project, it, TableGenLanguage.INSTANCE))
-            append(DocumentationMarkup.CONTENT_END)
-        }
+    (element as? TableGenDocumentedElement)?.docComment?.content?.let {
+        append(DocumentationMarkup.CONTENT_START)
+        append(DocMarkdownToHtmlConverter.convert(element.project, it, TableGenLanguage.INSTANCE))
+        append(DocumentationMarkup.CONTENT_END)
     }
 }
