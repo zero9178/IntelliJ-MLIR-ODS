@@ -19,7 +19,7 @@ internal class TableGenUsageTypeProvider : UsageTypeProvider {
         return when (element) {
             is TableGenClassRef -> CLASS_REF
             is TableGenClassInstantiationValueNode -> CLASS_INSTANTIATION
-            is TableGenClassTypeNode -> {
+            is TableGenTypeIdentifierNode -> {
                 when (element.parentOfTypes(TableGenTemplateArgDecl::class, TableGenFieldBodyItem::class)) {
                     is TableGenTemplateArgDecl -> CLASS_TEMPLATE_ARG_TYPE
                     is TableGenFieldBodyItem -> FIELD_DEFINITION_TYPE

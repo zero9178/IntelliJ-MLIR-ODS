@@ -3,7 +3,7 @@ package com.github.zero9178.mlirods.language.completion
 import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassRef
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
-import com.github.zero9178.mlirods.language.generated.psi.TableGenClassTypeNode
+import com.github.zero9178.mlirods.language.generated.psi.TableGenTypeIdentifierNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenIdentifierValueNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenMultiClassRef
 import com.github.zero9178.mlirods.language.generated.psi.TableGenMulticlassStatement
@@ -74,7 +74,7 @@ private class ClassAngleBracketsInsertHandler(private val identifier: PsiElement
         var hasParams = true
         when (identifier.parent) {
             // Type node never needs brackets.
-            is TableGenClassTypeNode -> return@disallowTreeLoading
+            is TableGenTypeIdentifierNode -> return@disallowTreeLoading
             // Class instantiations always do.
             is TableGenIdentifierValueNode -> {
                 if (classStatement.templateArgDeclList.isEmpty()) hasParams = false

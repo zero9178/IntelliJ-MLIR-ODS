@@ -14,14 +14,14 @@ class FindUsageTest : BasePlatformTestCase() {
         val actual = myFixture.testFindUsagesUsingAction("Class.td").filterIsInstance<PsiElementUsage>()
         assertUnorderedCollection(
             actual, {
-                val element = assertInstanceOf<TableGenClassTypeNode>(it.element)
+                val element = assertInstanceOf<TableGenTypeIdentifierNode>(it.element)
                 assertInstanceOf<TableGenTemplateArgDecl>(element.parent)
             },
             {
                 assertInstanceOf<TableGenClassRef>(it.element)
             },
             {
-                assertInstanceOf<TableGenListTypeNode>(assertInstanceOf<TableGenClassTypeNode>(it.element).parent)
+                assertInstanceOf<TableGenListTypeNode>(assertInstanceOf<TableGenTypeIdentifierNode>(it.element).parent)
             },
             {
                 assertInstanceOf<TableGenClassInstantiationValueNode>(it.element)

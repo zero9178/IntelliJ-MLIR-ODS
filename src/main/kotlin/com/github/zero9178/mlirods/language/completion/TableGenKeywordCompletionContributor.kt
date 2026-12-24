@@ -51,13 +51,13 @@ private val TYPE_START_ANGLED = arrayOf(
 private fun keywordLookupElement(text: String) =
     LookupElementBuilder.create(text).bold()
 
-private val TYPE_NODE_PARENT = Key.create<TableGenClassTypeNode>("TYPE_NODE_PARENT")
+private val TYPE_NODE_PARENT = Key.create<TableGenTypeIdentifierNode>("TYPE_NODE_PARENT")
 private val TYPE_NODE = psiElement(IDENTIFIER)
-    // An arbitrary identifier within a type node is always parsed as a [TableGenClassTypeNode].
-    .withParent(psiElement(TableGenClassTypeNode::class.java).save(TYPE_NODE_PARENT))
+    // An arbitrary identifier within a type node is always parsed as a [TableGenTypeIdentifierNode].
+    .withParent(psiElement(TableGenTypeIdentifierNode::class.java).save(TYPE_NODE_PARENT))
 
 /**
- * Returns a pattern matching a [TableGenClassTypeNode] within [T].
+ * Returns a pattern matching a [TableGenTypeIdentifierNode] within [T].
  */
 private inline fun <reified T : PsiElement> typeIn() = TYPE_NODE.with(object : PatternCondition<PsiElement>(null) {
     override fun accepts(

@@ -92,7 +92,7 @@ class TableGenPsiImplUtil {
         }
 
         @JvmStatic
-        fun getClassName(element: TableGenClassTypeNode): String {
+        fun getClassName(element: TableGenTypeIdentifierNode): String {
             return element.stub?.className
                 ?: getClassName(element as TableGenAbstractClassRef)
         }
@@ -302,7 +302,7 @@ class TableGenPsiImplUtil {
         } ?: TableGenUnknownType
 
         @JvmStatic
-        fun toType(element: TableGenClassTypeNode) = TableGenRecordType.create(element)
+        fun toType(element: TableGenTypeIdentifierNode) = TableGenRecordType.create(element)
 
         @JvmStatic
         fun evaluateAtomic(element: TableGenIntegerValueNode): TableGenIntegerValue? {

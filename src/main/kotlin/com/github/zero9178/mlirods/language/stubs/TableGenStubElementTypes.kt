@@ -86,7 +86,7 @@ interface TableGenStubElementTypes {
         val LIST_TYPE_NODE = TableGenTypes.LIST_TYPE_NODE!!
 
         @JvmField
-        val CLASS_TYPE_NODE = TableGenTypes.CLASS_TYPE_NODE!!
+        val TYPE_IDENTIFIER_NODE = TableGenTypes.TYPE_IDENTIFIER_NODE!!
 
         @JvmField
         val CONCAT_VALUE_NODE = TableGenTypes.CONCAT_VALUE_NODE!!

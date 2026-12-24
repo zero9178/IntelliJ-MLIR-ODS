@@ -629,7 +629,7 @@ type_node ::= bit_type_node
           | code_type_node
           | bits_type_node
           | list_type_node
-          | class_type_node {
+          | type_identifier_node {
     implements=[
         "com.github.zero9178.mlirods.language.psi.impl.TableGenTypeNodeEx"
     ]
@@ -682,7 +682,10 @@ list_type_node ::= 'list' '<' type_node '>' {
     ]
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenListTypeNodeStubElementType"
 }
-class_type_node ::= IDENTIFIER {
+type_identifier_node ::= IDENTIFIER {
+    // The rule name does not end in '_type_node', so it is not covered by the 'extends(".*_type_node")=type_node' rule and
+    // has to extend 'type_node' explicitly.
+    extends=type_node
     methods=[
         class_identifier='IDENTIFIER'
 
@@ -694,10 +697,10 @@ class_type_node ::= IDENTIFIER {
     implements=[
         abstract_class_ref
 
-        "com.github.zero9178.mlirods.language.psi.impl.TableGenClassTypeNodeEx"
+        "com.github.zero9178.mlirods.language.psi.impl.TableGenTypeIdentifierNodeEx"
     ]
-    mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenClassTypeNodeMixin"
-    elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenClassTypeNodeStubElementType"
+    mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenTypeIdentifierNodeMixin"
+    elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenTypeIdentifierNodeStubElementType"
 }
 
 value_node ::= concat_value_node
