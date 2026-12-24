@@ -981,6 +981,37 @@ class CompletionTest : BasePlatformTestCase() {
         assertDoesntContain(collection, "M", "MOther")
     }
 
+    fun `test class completion within the same block`() = doTestTyping(
+        """
+            class A { int x; }
+            let x = 1 in {
+                class ALong : A;
+                class B : AL<caret>;
+            }
+        """.trimIndent(), """
+            class A { int x; }
+            let x = 1 in {
+                class ALong : A;
+                class B : ALong<caret>;
+            }
+        """.trimIndent()
+    )
+
+    // Only the class preceding the caret is suggested, which is why it is inserted without a lookup being shown.
+    fun `test class completion in statement without scope`() = doTestTyping(
+        """
+            class ALong;
+            def d : ALong;
+            assert !isa<A<caret>>(d), "";
+            class AOther;
+        """.trimIndent(), """
+            class ALong;
+            def d : ALong;
+            assert !isa<ALong<caret>>(d), "";
+            class AOther;
+        """.trimIndent()
+    )
+
     private fun doTest(source: String, vararg expected: String, doesNotContain: List<String> = emptyList()) {
         myFixture.configureByText(
             "test.td", source
