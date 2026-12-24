@@ -5,18 +5,19 @@ import com.github.zero9178.mlirods.index.getVisibleElements
 import com.github.zero9178.mlirods.language.completion.createLookupElement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassRef
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
-import com.github.zero9178.mlirods.language.generated.psi.TableGenScopeItem
+import com.github.zero9178.mlirods.language.generated.psi.TableGenMulticlassStatement
 import com.github.zero9178.mlirods.language.psi.impl.TableGenAbstractClassRefEx
 import com.github.zero9178.mlirods.language.stubs.disallowTreeLoading
 import com.github.zero9178.mlirods.model.TableGenCompilationContext
 import com.github.zero9178.mlirods.model.getProjectContextDependentCache
+import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.project.IndexNotReadyException
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementResolveResult
 import com.intellij.psi.PsiReferenceBase
 import com.intellij.psi.ResolveResult
-import com.intellij.psi.util.parentsOfType
+import com.intellij.psi.util.startOffset
 import com.intellij.util.concurrency.annotations.RequiresReadLock
 
 /**
@@ -34,23 +35,6 @@ class TableGenClassReference(element: TableGenAbstractClassRef) :
     }
 
     companion object {
-        private fun localSearchOrder(element: PsiElement) = sequence {
-            var last: TableGenScopeItem? = null
-            for (iter in element.parentsOfType<TableGenScopeItem>(withSelf = true)) {
-                if (iter is TableGenClassStatement)
-                    yield(iter)
-
-                last = iter
-            }
-            if (last == null) return@sequence
-
-            val file = last.containingFile as? TableGenFile ?: return@sequence
-            val spine = file.stubbedSpine
-            yieldAll((0 until spine.stubCount).asSequence().mapNotNull {
-                spine.getStubPsi(it)
-            }.takeWhile { it != last }.filterIsInstance<TableGenClassStatement>())
-        }
-
         /**
          * Returns all statements of the class called [name] that are visible from [element] within [context], i.e.
          * precede it once every 'include' directive is pasted in, be they declarations or definitions. The statements
@@ -97,10 +81,17 @@ class TableGenClassReference(element: TableGenAbstractClassRef) :
          *
          * Within the parent list of a class, the class itself is never a variant, see [isOwnClassVariant].
          */
-        fun getVariants(positionToken: PsiElement) = localSearchOrder(positionToken).filterNot {
-            isOwnClassVariant(it, positionToken)
-        }.map {
-            createLookupElement(it, positionToken)
+        fun getVariants(positionToken: PsiElement): Sequence<LookupElement> {
+            val file = positionToken.containingFile as? TableGenFile ?: return emptySequence()
+            val offset = positionToken.startOffset
+            // Every statement starting before the element within the file, no matter which blocks it is nested in. This
+            // includes the class the element is in, which TableGen defines before parsing its parent list and body.
+            // TableGen allows classes within 'let' and 'defset' statements, but not within a multiclass.
+            return file.nestedStatements { it !is TableGenMulticlassStatement }.takeWhile {
+                it.startOffset < offset
+            }.filterIsInstance<TableGenClassStatement>().filterNot {
+                isOwnClassVariant(it, positionToken)
+            }.map { createLookupElement(it, positionToken) }
         }
 
         /**
