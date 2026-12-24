@@ -1,5 +1,6 @@
 package com.github.zero9178.mlirods.language.psi.impl
 
+import com.github.zero9178.mlirods.index.CLASS_INDEX
 import com.github.zero9178.mlirods.index.MAY_DERIVE_CLASS_INDEX
 import com.github.zero9178.mlirods.index.getElements
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
@@ -33,6 +34,30 @@ interface TableGenClassStatementEx : PsiNameIdentifierOwner, NavigationItem, Tab
     @RequiresReadLock
     fun previousStatements(context: TableGenCompilationContext): List<TableGenClassStatement> =
         name?.let { TableGenClassReference.findVisibleClasses(it, this, context) } ?: emptyList()
+
+    /**
+     * Returns the statement defining the class this declaration declares within [context], or null if the class is never
+     * defined after it or this is not a declaration. If the class is erroneously defined more than once, the first
+     * definition is returned.
+     */
+    @RequiresReadLock
+    fun definitionOfDeclaration(context: TableGenCompilationContext): TableGenClassStatement? =
+        getProjectContextDependentCache(this, context) { self ->
+            if (!self.isDeclaration) return@getProjectContextDependentCache null
+
+            // What follows a statement cannot be queried directly. A definition following it is one it is visible from
+            // however, which also rules out any definition that is not part of the context.
+            CLASS_INDEX.getElements(
+                self.name ?: return@getProjectContextDependentCache null,
+                self.project,
+                GlobalSearchScope.allScope(self.project)
+            ).firstOrNull { candidate ->
+                if (candidate.isDeclaration) return@firstOrNull false
+
+                val previous = candidate.previousStatements(context)
+                self in previous && previous.all { it.isDeclaration }
+            }
+        }
 
     /**
      * Returns true if this statement and [other] denote the same class.
