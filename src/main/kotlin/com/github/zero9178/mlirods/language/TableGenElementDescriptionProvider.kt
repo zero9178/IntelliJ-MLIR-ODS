@@ -31,6 +31,7 @@ internal class TableGenElementDescriptionProvider : ElementDescriptionProvider {
             is TableGenFieldBodyItem -> "field"
             is TableGenDefStatement -> "record"
             is TableGenDefvarStatement -> "variable"
+            is TableGenDeftypeStatement -> "type alias"
             is TableGenClassStatement -> "class"
             is TableGenMulticlassStatement -> "multiclass"
             is TableGenDefineDirective -> "macro"

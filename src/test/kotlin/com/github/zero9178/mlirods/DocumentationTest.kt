@@ -644,6 +644,63 @@ class DocumentationTest : BasePlatformTestCase() {
         assertContent(followLinkAtCaret(code, "B"), "B doc.")
     }
 
+    fun `test deftype documentation`() {
+        val html = docAtCaret(
+            """
+                // Alias doc.
+                deftype Ints = list<int>;
+                class B {
+                    In<caret>ts i = [];
+                }
+            """.trimIndent()
+        )
+        assertEquals("deftype Ints = list<int>", definitionText(html))
+        assertContent(html, "Alias doc.")
+    }
+
+    fun `test deftype links to the classes within its type`() {
+        val code = """
+            // Op doc.
+            class Op;
+            deftype Ops = list<Op>;
+            class B {
+                Op<caret>s o = [];
+            }
+        """.trimIndent()
+        assertEquals("deftype Ops = list<Op>", definitionText(docAtCaret(code)))
+        assertContent(followLinkAtCaret(code, "Op"), "Op doc.")
+    }
+
+    fun `test field links to the type alias of its type`() {
+        val html = followLinkAtCaret(
+            """
+                // Alias doc.
+                deftype Ints = list<int>;
+                class B {
+                    Ints i = [];
+                }
+                defvar v = B<>.<caret>i;
+            """.trimIndent(), "Ints"
+        )
+        assertContent(html, "Alias doc.")
+    }
+
+    // Naming both a class and an alias is an error TableGen reports; the latest of them is assumed to be meant.
+    fun `test type links to the type alias following a class of the same name`() {
+        val html = followLinkAtCaret(
+            """
+                class Foo;
+                // Alias doc.
+                deftype Foo = int;
+                class B {
+                    Foo i = 0;
+                }
+                defvar v = B<>.<caret>i;
+            """.trimIndent(), "Foo"
+        )
+        assertContent(html, "Alias doc.")
+    }
+
     fun `test field initializer links to its documentation`() {
         val html = followLinkAtCaret(
             """

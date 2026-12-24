@@ -20,6 +20,9 @@ interface TableGenStubElementTypes {
         val DEFVAR_STATEMENT = TableGenTypes.DEFVAR_STATEMENT!!
 
         @JvmField
+        val DEFTYPE_STATEMENT = TableGenTypes.DEFTYPE_STATEMENT!!
+
+        @JvmField
         val DEF_STATEMENT = TableGenTypes.DEF_STATEMENT!!
 
         @JvmField

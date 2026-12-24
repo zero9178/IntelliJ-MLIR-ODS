@@ -35,7 +35,8 @@ private fun checkInclude(element: TableGenIncludeDirective, holder: AnnotationHo
 
 /**
  * Flags a class reference (in an inheritance list, a `def`'s parent class, a value's type or a class instantiation)
- * that does not resolve to any class, which a class deriving from itself never does.
+ * that does not resolve to any class, which a class deriving from itself never does. A value's type may name a type
+ * alias instead of a class.
  */
 private fun checkClassReference(
     element: TableGenAbstractClassRef, holder: AnnotationHolder, context: TableGenCompilationContext

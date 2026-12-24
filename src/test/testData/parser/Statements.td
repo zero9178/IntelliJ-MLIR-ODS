@@ -101,3 +101,5 @@ def : WithList {
     let prepend = 1;
     let prepend i = [0];
 }
+
+deftype Ints = list<int>;

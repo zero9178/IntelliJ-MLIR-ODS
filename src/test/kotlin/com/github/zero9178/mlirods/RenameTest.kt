@@ -175,6 +175,22 @@ class RenameTest : BasePlatformTestCase() {
         )
     }
 
+    fun `test rename deftype`() = doTestInline(
+        "Bar",
+        """
+            deftype <caret>Foo = int;
+            class C {
+                Foo x;
+            }
+        """.trimIndent(),
+        """
+            deftype Bar = int;
+            class C {
+                Bar x;
+            }
+        """.trimIndent()
+    )
+
     private fun doTestInline(newName: String, source: String, expected: String) {
         val mainVF = myFixture.createFile("test.td", source)
         installCompileCommands(

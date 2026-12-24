@@ -2,6 +2,7 @@ package com.github.zero9178.mlirods.language
 
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefStatement
+import com.github.zero9178.mlirods.language.generated.psi.TableGenDeftypeStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefvarStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenFieldBodyItem
 import com.github.zero9178.mlirods.language.generated.psi.TableGenForeachStatement
@@ -23,7 +24,8 @@ internal class TableGenBreadcrumbsProvider : BreadcrumbsProvider {
         return when (element) {
             is TableGenClassStatement, is TableGenDefStatement, is TableGenMulticlassStatement,
             is TableGenLetStatement, is TableGenIfStatement, is TableGenForeachStatement,
-            is TableGenLetBodyItem, is TableGenFieldBodyItem, is TableGenDefvarStatement -> true
+            is TableGenLetBodyItem, is TableGenFieldBodyItem, is TableGenDefvarStatement,
+            is TableGenDeftypeStatement -> true
 
             else -> false
         }

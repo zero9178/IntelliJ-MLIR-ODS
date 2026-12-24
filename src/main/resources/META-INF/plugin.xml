@@ -95,6 +95,8 @@
         <stubIndex implementation="com.github.zero9178.mlirods.index.TableGenAllMulticlassesIndex"/>
         <stubIndex implementation="com.github.zero9178.mlirods.index.TableGenMayDeriveClassIndex"/>
         <stubIndex implementation="com.github.zero9178.mlirods.index.TableGenDefineIndex"/>
+        <stubIndex implementation="com.github.zero9178.mlirods.index.TableGenDeftypeIndex"/>
+        <stubIndex implementation="com.github.zero9178.mlirods.index.TableGenAllDeftypesIndex"/>
         <fileBasedIndex implementation="com.github.zero9178.mlirods.index.TableGenPreprocessorIndex"/>
         <elementDescriptionProvider
                 implementation="com.github.zero9178.mlirods.language.TableGenElementDescriptionProvider"/>

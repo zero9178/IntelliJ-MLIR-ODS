@@ -9,7 +9,8 @@ import com.intellij.util.concurrency.annotations.RequiresReadLock
 interface TableGenAbstractClassRefEx : PsiElement, TableGenAbstractRefEx {
     /**
      * Returns the class being referenced within [context] or null if resolution failed or the name does not denote a
-     * class. Of the statements of the class, its definition is preferred to its declarations.
+     * class, as a type naming a type alias does. Of the statements of the class, its definition is preferred to its
+     * declarations.
      */
     @RequiresReadLock
     suspend fun referencedClass(context: TableGenCompilationContext): TableGenClassStatement? =

@@ -235,6 +235,123 @@ class ReferenceTest : BasePlatformTestCase() {
         )
     )
 
+    fun `test deftype`() {
+        val element = doTestInline<TableGenDeftypeStatement>(
+            """
+                deftype Foo = int;
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+        assertEquals("Foo", element.name)
+    }
+
+    fun `test deftype of include before reference`() = assertResolvesToFile(
+        "a.td", resolveAcrossFiles(
+            "a.td" to "deftype Foo = int;",
+            "root.td" to """
+                include "a.td"
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+    )
+
+    fun `test deftype after reference`() = assertNull(
+        resolveAcrossFiles(
+            "root.td" to """
+                class C {
+                    <caret>Foo x;
+                }
+                deftype Foo = int;
+            """
+        )
+    )
+
+    fun `test deftype is not a class`() = assertNull(
+        resolveAcrossFiles(
+            "root.td" to """
+                deftype Foo = int;
+                def : <caret>Foo;
+            """
+        )
+    )
+
+    // TableGen only defines an alias once it has parsed its type, so an alias never names itself.
+    fun `test deftype does not refer to itself`() = assertNull(
+        resolveAcrossFiles(
+            "root.td" to """
+                deftype Foo = list<<caret>Foo>;
+            """
+        )
+    )
+
+    // An alias is global wherever it is defined.
+    fun `test deftype within let`() {
+        doTestInline<TableGenDeftypeStatement>(
+            """
+                let x = 1 in {
+                    deftype Foo = int;
+                }
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+    }
+
+    // Type aliases live in a namespace of their own, which identifier lookup must not find even within the same scope.
+    fun `test deftype is not a value`() = assertNull(
+        resolveAcrossFiles(
+            "root.td" to """
+                let x = 1 in {
+                    deftype Foo = int;
+                    defvar v = <caret>Foo;
+                }
+            """
+        )
+    )
+
+    // Naming both a class and an alias is an error TableGen reports; the latest of them is assumed to be meant.
+    fun `test class following a deftype of the same name`() {
+        doTestInline<TableGenClassStatement>(
+            """
+                deftype Foo = int;
+                class Foo;
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+    }
+
+    fun `test deftype following a class of the same name`() {
+        doTestInline<TableGenDeftypeStatement>(
+            """
+                class Foo;
+                deftype Foo = int;
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+    }
+
+    fun `test deftype of include following a class of the same name`() = assertResolvesToFile(
+        "a.td", resolveAcrossFiles(
+            "a.td" to "deftype Foo = int;",
+            "root.td" to """
+                class Foo;
+                include "a.td"
+                class C {
+                    <caret>Foo x;
+                }
+            """
+        )
+    )
+
     fun `test IncludeReference exception`() {
         val testFile = myFixture.copyFileToProject("test.td")
         val virtualFile = myFixture.copyFileToProject("HasCompileCommands.td", "toBeDeleted/HasCompileCommands.td")

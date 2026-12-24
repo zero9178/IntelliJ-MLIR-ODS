@@ -9,7 +9,7 @@ import com.intellij.util.concurrency.annotations.RequiresReadLock
 
 interface TableGenTypeNodeEx : PsiElement {
     /**
-     * Returns the value representation of the type AST within [context], which determines what the names within it refer to.
+     * Returns the value representation of the type AST within [context], which determines the type aliases it names.
      *
      * This is for code that is a coroutine, with [toTypeBlocking] for everything else. Only types whose computation
      * suspends override this, all others implement [toTypeBlocking].
