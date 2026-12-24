@@ -147,6 +147,84 @@ class EditorTest : BasePlatformTestCase() {
         """def x = "<<caret>>";""", """def x = "<caret>>";"""
     )
 
+    fun `test enter within line comment continues it`() = doTestTyping(
+        """
+        class Foo {
+          // Hello<caret> World
+        }
+        """.trimIndent(), '\n', """
+        class Foo {
+          // Hello
+          // <caret>World
+        }
+        """.trimIndent()
+    )
+
+    fun `test enter within triple slash comment continues it`() = doTestTyping(
+        "/// Hello<caret> World", '\n', "/// Hello\n/// <caret>World"
+    )
+
+    fun `test enter at end of line comment does not continue it`() = doTestTyping(
+        "// Hello<caret>", '\n', "// Hello\n<caret>"
+    )
+
+    fun `test enter after unterminated block comment closes it`() = doTestTyping(
+        """
+        /*<caret>
+        def A;
+        """.trimIndent(), '\n', """
+        /*
+        <caret>
+         */
+        def A;
+        """.trimIndent()
+    )
+
+    fun `test enter within closed nested block comment does not close it again`() = doTestTyping(
+        """
+        /*
+          /* Hello */
+          World<caret>
+        */
+        """.trimIndent(), '\n', """
+        /*
+          /* Hello */
+          World
+          <caret>
+        */
+        """.trimIndent()
+    )
+
+    fun `test enter within block comment with asterisks continues them`() = doTestTyping(
+        """
+        class Foo {
+          /*
+           * Hello<caret>
+           */
+        }
+        """.trimIndent(), '\n', """
+        class Foo {
+          /*
+           * Hello
+           * <caret>
+           */
+        }
+        """.trimIndent()
+    )
+
+    fun `test enter within block comment without asterisks adds none`() = doTestTyping(
+        """
+        /*
+          Hello<caret>
+        */
+        """.trimIndent(), '\n', """
+        /*
+          Hello
+          <caret>
+        */
+        """.trimIndent()
+    )
+
     private fun doTestTyping(source: String, char: Char, expected: String) {
         myFixture.configureByText("test.td", source)
         myFixture.type(char)

@@ -23,6 +23,8 @@
                   extensions="td"/>
         <lang.parserDefinition language="TableGen"
                                implementationClass="com.github.zero9178.mlirods.language.TableGenParserDefinition"/>
+        <lang.ast.factory language="TableGen"
+                          implementationClass="com.github.zero9178.mlirods.language.TableGenASTFactory"/>
         <lang.syntaxHighlighter language="TableGen"
                                 implementationClass="com.github.zero9178.mlirods.highlighting.TableGenSyntaxHighlighter"/>
         <lang.braceMatcher language="TableGen"
@@ -32,6 +34,8 @@
         <lang.quoteHandler language="TableGen"
                            implementationClass="com.github.zero9178.mlirods.language.insertion.TableGenQuoteHandler"/>
         <typedHandler implementation="com.github.zero9178.mlirods.language.insertion.TableGenTypedHandlerDelegate"/>
+        <commentCompleteHandler
+                implementation="com.github.zero9178.mlirods.language.insertion.TableGenCommentCompleteHandler"/>
         <backspaceHandlerDelegate
                 implementation="com.github.zero9178.mlirods.language.insertion.TableGenBackspaceHandlerDelegate"/>
         <highlightVisitor

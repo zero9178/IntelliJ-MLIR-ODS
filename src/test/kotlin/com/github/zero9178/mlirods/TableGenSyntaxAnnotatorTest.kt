@@ -5,6 +5,27 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 class TableGenSyntaxAnnotatorTest : BasePlatformTestCase() {
 
+    fun `test unterminated block comment`() {
+        myFixture.configureByText(
+            "test.td", """
+            def A;
+            <error descr="Unterminated comment">/*</error> /* */
+            def B;
+        """.trimIndent()
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun `test nested block comment`() {
+        myFixture.configureByText(
+            "test.td", """
+            /* /* def A; */ def B; */
+            def C;
+        """.trimIndent()
+        )
+        myFixture.checkHighlighting()
+    }
+
     fun `test valid let mode`() {
         myFixture.configureByText(
             "test.td", """

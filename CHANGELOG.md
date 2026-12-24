@@ -12,9 +12,14 @@
   `compile_commands.json`.
 - The path to a `tablegen_compile_commands.yml` file can be specified explicitly. This works in every IDE and for any
   build system.
+- Pressing enter within a comment continues it. The text following the caret in a `//` or `///` comment is moved into a
+  comment of the same kind, and in a block comment whose lines start with `*` the new line starts with one too.
+- Pressing enter after the `/*` of an unclosed block comment on its own line adds the closing `*/`.
+- An unclosed block comment is reported as an error and, as in TableGen, extends to the end of the file.
 
 ### Changed
 
+- Block comments nest, as in TableGen: a `/*` within a comment has to be closed as well before the comment ends.
 - A macro defined by `#define` now applies to every `#ifdef` and `#ifndef` directive following it in the text of the
   compilation, as in TableGen: to those of the files included after it and to those of a file including the file
   defining it. A file is parsed again whenever the macros defined around it in its compilation context change.
