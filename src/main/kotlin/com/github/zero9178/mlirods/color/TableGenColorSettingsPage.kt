@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NonNls
 private val DESCRIPTORS = arrayOf(
     AttributesDescriptor({ "Comments//Line comment" }, LINE_COMMENT),
     AttributesDescriptor({ "Comments//Block comment" }, BLOCK_COMMENT),
+    AttributesDescriptor({ "Comments//Documentation comment" }, DOC_COMMENT),
     AttributesDescriptor({ "Number" }, NUMBER),
     AttributesDescriptor({ "Braces and Operators//Braces" }, BRACES),
     AttributesDescriptor({ "Braces and Operators//Parentheses" }, PARENTHESES),
@@ -43,6 +44,8 @@ internal class TableGenColorSettingsPage : ColorSettingsPage {
         /*
         this a block comment
         */
+
+        <docComment>/// this documents the class</docComment>
         class Foo<int i = 0, bit f = 0> {
             string s = "string literal" # " after operator";
             code c = [{
@@ -60,7 +63,7 @@ internal class TableGenColorSettingsPage : ColorSettingsPage {
     }
 
     override fun getAdditionalHighlightingTagToDescriptorMap(): Map<String?, TextAttributesKey?>? {
-        return null
+        return mapOf("docComment" to DOC_COMMENT)
     }
 
     override fun getAttributeDescriptors() = DESCRIPTORS

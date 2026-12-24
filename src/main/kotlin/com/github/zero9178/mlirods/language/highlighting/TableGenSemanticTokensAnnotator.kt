@@ -1,5 +1,6 @@
 package com.github.zero9178.mlirods.language.highlighting
 
+import com.github.zero9178.mlirods.color.DOC_COMMENT
 import com.github.zero9178.mlirods.color.FIELD
 import com.github.zero9178.mlirods.color.KEYWORD
 import com.github.zero9178.mlirods.color.NAMED_ARGUMENT
@@ -64,6 +65,14 @@ internal class TableGenDumbAwareSemanticTokensAnnotator : HighlightVisitor, Dumb
                         )
                     }
                 }
+            }
+
+            is TableGenDocComment -> {
+                // What makes a comment documentation is its position, which the lexer does not know about.
+                addInfo(
+                    HighlightInfo.newHighlightInfo(HighlightInfoType.TEXT_ATTRIBUTES).range(element)
+                        .textAttributes(DOC_COMMENT).create()
+                )
             }
 
             is TableGenDefineDirective -> {
