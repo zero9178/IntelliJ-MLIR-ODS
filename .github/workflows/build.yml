@@ -58,6 +58,10 @@ jobs:
       - name: Build plugin
         run: ./gradlew buildPlugin
 
+      # This is the only job writing the Gradle cache. Have it contain the verifier used by the 'verify' jobs as well.
+      - name: Download Plugin Verifier
+        run: ./gradlew downloadPluginVerifier
+
       # Prepare plugin archive content for creating artifact
       - name: Prepare Plugin Artifact
         id: artifact

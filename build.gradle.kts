@@ -128,7 +128,9 @@ dependencies {
         // Plugin Dependencies. Uses `platformPlugins` property from the gradle.properties file for plugin from JetBrains Marketplace.
         plugins(providers.gradleProperty("platformPlugins").map { it.split(',') })
 
-        pluginVerifier()
+        // The default is the latest version, which requires regularly asking Maven Central for all versions even if the
+        // verifier itself is cached. That fails the build whenever Maven Central limits the rate of requests.
+        pluginVerifier(libs.versions.pluginVerifier)
         zipSigner()
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.Starter, configurationName = "integrationTestImplementation")
@@ -264,6 +266,14 @@ tasks {
 
     check {
         dependsOn("clionTest")
+    }
+
+    // Run by the only CI job writing the Gradle cache, for the jobs running 'verifyPlugin' to find the verifier in it.
+    register("downloadPluginVerifier") {
+        description = "Downloads the IntelliJ Plugin Verifier into the Gradle cache."
+        // Resolving the inputs of the task is what downloads them.
+        inputs.files(configurations["intellijPluginVerifier"])
+        doLast {}
     }
 
     compileKotlin {
