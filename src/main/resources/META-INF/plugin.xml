@@ -174,7 +174,23 @@
                                               group="PARAMETERS_GROUP"
                                               bundle="messages.MyBundle"
                                               nameKey="tableGen.inlay.parameters.name"
-                                              descriptionKey="tableGen.inlay.parameters.description"/>
+                                              descriptionKey="tableGen.inlay.parameters.description">
+            <option optionId="same.name"
+                    bundle="messages.MyBundle"
+                    nameKey="tableGen.inlay.parameters.sameName.name"
+                    descriptionKey="tableGen.inlay.parameters.sameName.description"
+                    enabledByDefault="false"/>
+            <option optionId="single.template.argument"
+                    bundle="messages.MyBundle"
+                    nameKey="tableGen.inlay.parameters.singleTemplateArgument.name"
+                    descriptionKey="tableGen.inlay.parameters.singleTemplateArgument.description"
+                    enabledByDefault="false"/>
+            <option optionId="single.character.name"
+                    bundle="messages.MyBundle"
+                    nameKey="tableGen.inlay.parameters.singleCharacterName.name"
+                    descriptionKey="tableGen.inlay.parameters.singleCharacterName.description"
+                    enabledByDefault="false"/>
+        </codeInsight.declarativeInlayProvider>
         <localInspection language="TableGen"
                          shortName="TableGenRedefinedField"
                          bundle="messages.MyBundle"
