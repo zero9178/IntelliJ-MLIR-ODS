@@ -5,9 +5,11 @@ import com.github.zero9178.mlirods.cache.SuspendingCachedValueScope
 import com.github.zero9178.mlirods.cache.suspendingCachedValue
 import com.github.zero9178.mlirods.cache.suspendingCachedValueKeyOf
 import com.github.zero9178.mlirods.language.TableGenLanguage
+import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Key
+import com.intellij.openapi.util.ModificationTracker
 import com.intellij.openapi.util.UserDataHolderEx
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.CachedValue
@@ -15,6 +17,19 @@ import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiModificationTracker
 import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Holds the tracker of changes to TableGen PSI. The platform creates a new one every time it is asked for one, whereas
+ * cached values computed from each other only share a dependency if it is on the very same tracker.
+ */
+@Service(Service.Level.PROJECT)
+private class TableGenPsiTrackerService(project: Project) {
+    val tracker: ModificationTracker =
+        PsiModificationTracker.getInstance(project).forLanguage(TableGenLanguage.INSTANCE)
+}
+
+private val Project.tableGenPsiTracker: ModificationTracker
+    get() = service<TableGenPsiTrackerService>().tracker
 
 /**
  * The slots of the keyed caches an element has for one call site, one per key, valid for as long as the TableGen PSI
@@ -41,7 +56,7 @@ private fun <K, S> slotsKeyFor(providerClass: Class<*>): Key<Slots<K, S>> =
  * [project].
  */
 private fun projectContextDependencies(project: Project): Array<Any> = arrayOf(
-    PsiModificationTracker.getInstance(project).forLanguage(TableGenLanguage.INSTANCE),
+    project.tableGenPsiTracker,
     project.service<TableGenIncludeGraphService>().graphChangedModificationTracker,
 )
 
@@ -52,7 +67,7 @@ private fun projectContextDependencies(project: Project): Array<Any> = arrayOf(
 private fun <S, P : PsiElement, K : Any> slotsOf(element: P, providerClass: Class<*>): ConcurrentHashMap<K, S> {
     val key = slotsKeyFor<K, S>(providerClass)
     val project = element.project
-    val psiStamp = PsiModificationTracker.getInstance(project).forLanguage(TableGenLanguage.INSTANCE).modificationCount
+    val psiStamp = project.tableGenPsiTracker.modificationCount
     val graphStamp = project.service<TableGenIncludeGraphService>().graphChangedModificationTracker.modificationCount
     while (true) {
         val current = element.getUserData(key)
@@ -101,7 +116,7 @@ fun <T, P : PsiElement, K : Any> getProjectContextDependentCache(element: P, key
  * TableGen PSI and the include graph of [project].
  */
 fun SuspendingCachedValueScope.dependsOnProjectContext(project: Project) = dependsOn(
-    PsiModificationTracker.getInstance(project).forLanguage(TableGenLanguage.INSTANCE),
+    project.tableGenPsiTracker,
     project.service<TableGenIncludeGraphService>().graphChangedModificationTracker,
 )
 
