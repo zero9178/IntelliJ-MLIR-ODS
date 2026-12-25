@@ -1,7 +1,8 @@
 package com.github.zero9178.mlirods.language.psi
 
 import com.github.zero9178.mlirods.cache.SuspendingCachedValue
-import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassRef
+import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassStatement
+import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractRef
 import com.github.zero9178.mlirods.language.generated.psi.TableGenArgValueItem
 import com.github.zero9178.mlirods.language.generated.psi.TableGenTemplateArgDecl
 import com.github.zero9178.mlirods.language.psi.impl.TableGenEvaluationContext
@@ -54,8 +55,10 @@ class TableGenArgValueItemReference(element: TableGenArgValueItem) :
         ): SuspendingCachedValue<TableGenTemplateArgDecl?> = projectContextDependentSuspendingCachedValue(
             element, context, "template argument", onCycle = { null }
         ) lookup@{ element ->
-            val classRef = element.parentOfType<TableGenAbstractClassRef>() ?: return@lookup null
-            val targetClass = classRef.referencedClass(context) ?: return@lookup null
+            // Arguments are passed to classes and multiclasses alike.
+            val classRef = element.parentOfType<TableGenAbstractRef>() ?: return@lookup null
+            val targetClass = classRef.referencedDefinition(context) as? TableGenAbstractClassStatement
+                ?: return@lookup null
 
             if (element.isNamedArgument) {
                 val identifierName = element.identifierName

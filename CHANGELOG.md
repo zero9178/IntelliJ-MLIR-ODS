@@ -43,6 +43,8 @@
 ### Fixed
 
 - Analysis no longer slows down drastically for values computed through long chains of classes or of other values.
+- Named arguments of a multiclass passed in a `defm` or the parent list of a `multiclass` now refer to the template
+  arguments they assign to, like the named arguments of a class.
 - Accessing a field of a record taken from a field of a `def` whose value cannot be evaluated, e.g. as it refers to a
   `def` with a computed name, is no longer reported as an error if only a class deriving from the declared type of the
   field has the accessed field. This affected e.g. `foreach` iterators over such fields.
