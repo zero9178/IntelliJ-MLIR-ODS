@@ -26,6 +26,9 @@
 - TableGen files can be reformatted. This adjusts the spaces within a line and the indentation of statements. Statements
   spanning multiple lines keep their layout. The indent size can be configured under
   <kbd>Editor</kbd> > <kbd>Code Style</kbd> > <kbd>TableGen</kbd>.
+- Inlay hints show the name of the template argument in front of each positional argument passed to a class or
+  multiclass, e.g. `I<opcode = 0x88, format = MRMDestMem>`. Arguments that are references of the same name are left out.
+  They are disabled by default and can be enabled under <kbd>Editor</kbd> > <kbd>Inlay Hints</kbd>.
 
 ### Changed
 
