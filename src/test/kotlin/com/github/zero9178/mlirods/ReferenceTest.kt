@@ -13,6 +13,7 @@ import com.intellij.psi.*
 import com.intellij.psi.util.parentOfType
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.utils.vfs.deleteRecursively
+import org.intellij.lang.annotations.Language
 
 class ReferenceTest : BasePlatformTestCase() {
     fun `test IncludeReference`() {
@@ -1337,6 +1338,63 @@ class ReferenceTest : BasePlatformTestCase() {
         }
 
         assertEquals(listOf("D", "C"), names(myFixture.file.findReferenceAt(myFixture.caretOffset)))
+    }
+
+    fun `test names of records do not refer to globals`() {
+        assertNoTarget("defvar x = \"g\"; def <caret>x;")
+        assertNoTarget("class A; def x : A; def <caret>x # _y : A;")
+        assertNoTarget("defvar x = \"g\"; multiclass M { def a; } defm <caret>x : M;")
+        assertNoTarget("defvar x = \"g\"; multiclass M { def _ # <caret>x; }")
+    }
+
+    fun `test right operand of paste does not refer to globals`() {
+        assertNoTarget("defvar x = \"g\"; defvar y = \"a\" # <caret>x;")
+        assertNoTarget("class A; def x : A; class B { string s = \"a\" # <caret>x; }")
+        // A 'defset' does not introduce a scope.
+        assertNoTarget("class A; defset list<A> s = { defvar x = \"g\"; defvar y = \"a\" # <caret>x; }")
+    }
+
+    fun `test right operand of paste refers to local variables`() {
+        assertEquals(
+            "\"l\"", assertTarget<TableGenDefvarStatement>(
+                "defvar x = \"g\"; multiclass M { defvar x = \"l\"; def _ # <caret>x; }"
+            ).valueNode?.text
+        )
+        assertTarget<TableGenTemplateArgDecl>("class A<string x> { string s = \"a\" # <caret>x; }")
+        assertTarget<TableGenForeachIterator>("foreach x = [1] in def a # <caret>x;")
+        assertTarget<TableGenBangOperatorDefinition>("defvar l = !foreach(x, [1], \"a\" # <caret>x);")
+    }
+
+    fun `test operands of paste refer to globals where not a name`() {
+        assertTarget<TableGenDefvarStatement>("defvar x = \"g\"; defvar y = <caret>x # \"a\";")
+        assertTarget<TableGenDefvarStatement>("defvar x = [1]; defvar y = [2] # <caret>x;")
+        assertTarget<TableGenDefvarStatement>("defvar x = \"g\"; defvar y = \"a\" # !strconcat(<caret>x, \"b\");")
+        assertTarget<TableGenDefvarStatement>("defvar x = \"g\"; def !strconcat(<caret>x, \"b\");")
+    }
+
+    fun `test right operand of paste does not refer to globals of includes`() = assertEmpty(
+        resolveAllAcrossFiles(
+            "a.td" to "defvar x = \"g\";",
+            "root.td" to """
+                include "a.td"
+                defvar y = "a" # <caret>x;
+            """
+        )
+    )
+
+    private fun assertNoTarget(@Language("TableGen") source: String) =
+        assertEmpty(source, resolveAllInFile(source))
+
+    private inline fun <reified T> assertTarget(@Language("TableGen") source: String): T =
+        assertInstanceOf(resolveAllInFile(source).single(), T::class.java)
+
+    /**
+     * Returns everything the reference at the caret of a file consisting of [source] resolves to. Unlike
+     * [resolveAllAcrossFiles], this may be called more than once per test.
+     */
+    private fun resolveAllInFile(@Language("TableGen") source: String): List<PsiElement> {
+        myFixture.configureByText("test.td", source)
+        return myFixture.file.findReferenceAt(myFixture.caretOffset)?.resolveAll().orEmpty()
     }
 
     fun `test named arg identifier resolution`() {

@@ -46,6 +46,9 @@
 - Accessing a field of a record taken from a field of a `def` whose value cannot be evaluated, e.g. as it refers to a
   `def` with a computed name, is no longer reported as an error if only a class deriving from the declared type of the
   field has the accessed field. This affected e.g. `foreach` iterators over such fields.
+- The name of a `def` or `defm` and the right operand of `#`, unless it concatenates lists, no longer refer to global
+  definitions of the same name. As in TableGen, these only refer to local variables, e.g. template arguments, and
+  otherwise stand for themselves. This affects navigation, find usages, renaming and completion.
 
 ## [0.18.0] - 2026-12-08
 

@@ -191,6 +191,20 @@ class RenameTest : BasePlatformTestCase() {
         """.trimIndent()
     )
 
+    fun `test rename global does not affect names standing for themselves`() = doTestInline(
+        "bar",
+        """
+            defvar <caret>foo = "x";
+            defvar a = foo # foo;
+            def foo;
+        """.trimIndent(),
+        """
+            defvar bar = "x";
+            defvar a = bar # foo;
+            def foo;
+        """.trimIndent()
+    )
+
     private fun doTestInline(newName: String, source: String, expected: String) {
         val mainVF = myFixture.createFile("test.td", source)
         installCompileCommands(

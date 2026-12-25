@@ -40,13 +40,17 @@ internal class TableGenIdentifierCompletionContributor : CompletionContributor()
                     val compilationContext = TableGenCompilationContext.activeFor(parameters.originalFile)
 
                     val shadowed = HashSet<String>()
-                    val localElements = runBlockingCancellable {
-                        TableGenIdentifierReference.findLocalElements(node, compilationContext)
+                    val (localElements, inNameMode) = runBlockingCancellable {
+                        val inNameMode = TableGenIdentifierReference.isInNameMode(node, compilationContext)
+                        TableGenIdentifierReference.findLocalElements(node, compilationContext, inNameMode) to inNameMode
                     }
                     for (element in localElements) {
                         shadowed += element.name ?: continue
                         result.addElement(createLookupElement(element, position))
                     }
+
+                    // Nothing global can be referred to.
+                    if (inNameMode) return
 
                     // The enclosing scopes are all that is known without the index.
                     if (DumbService.isDumb(position.project)) return
