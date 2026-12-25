@@ -167,6 +167,14 @@
                                               bundle="messages.MyBundle"
                                               nameKey="tableGen.inlay.types.name"
                                               descriptionKey="tableGen.inlay.types.description"/>
+        <codeInsight.declarativeInlayProvider language="TableGen"
+                                              providerId="tableGen.parameter.hints"
+                                              implementationClass="com.github.zero9178.mlirods.language.TableGenParameterNameInlayHintsProvider"
+                                              isEnabledByDefault="false"
+                                              group="PARAMETERS_GROUP"
+                                              bundle="messages.MyBundle"
+                                              nameKey="tableGen.inlay.parameters.name"
+                                              descriptionKey="tableGen.inlay.parameters.description"/>
         <localInspection language="TableGen"
                          shortName="TableGenRedefinedField"
                          bundle="messages.MyBundle"
