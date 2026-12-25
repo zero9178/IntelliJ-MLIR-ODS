@@ -2,6 +2,9 @@ package com.github.zero9178.mlirods.language.types
 
 import com.github.zero9178.mlirods.language.generated.psi.TableGenAbstractClassRef
 import com.github.zero9178.mlirods.language.psi.TableGenFieldScopeNode
+import com.github.zero9178.mlirods.language.values.TableGenListValue
+import com.github.zero9178.mlirods.language.values.TableGenUnknownValue
+import com.github.zero9178.mlirods.language.values.TableGenValue
 import com.github.zero9178.mlirods.model.TableGenCompilationContext
 import com.intellij.psi.PsiNamedElement
 import com.intellij.util.concurrency.annotations.RequiresReadLock
@@ -191,23 +194,75 @@ object TableGenUnknownType : TableGenType() {
 }
 
 /**
- * Returns the more precise type of a location of this declared type, given that it holds a value of [valueType].
+ * Returns the more precise type of a location of this declared type, given that it holds [value].
  *
  * Values are converted to the declared type on assignment, which is a no-op for records of a derived class. These keep
- * their more derived type, and so do the elements of a list. Any other declared type is returned as is, as are types
- * that the value is not known to be convertible to.
+ * their more derived type, and so do the elements of a list. Any other declared type is returned as is.
+ *
+ * [value] may be unknown for any number of reasons, be it an error in the code (e.g. a reference to a record that does
+ * not exist, or a cycle) or a limitation of our evaluation (e.g. a reference to a 'def' with a computed name). All that
+ * is known about a record in that case is that it is of the declared type or any class deriving from it.
+ *
+ * The problem is that [TableGenRecordType] cannot express this: it always denotes the exact type of a record. Returning
+ * the declared type would therefore report errors that are wrong or merely a consequence of another error, e.g. for
+ * `T.first.kind` in:
+ * ```tablegen
+ * class Type;
+ * class PrimitiveType : Type { string kind = "s"; }
+ * def T { Type first = <unknown>; }
+ * ```
+ * `Type` has no field `kind`, but the record may well be a `PrimitiveType`, which does.
+ *
+ * As a workaround, the type of such a record is [TableGenUnknownType], as is the element type of a list holding any.
+ * This loses what the declared type does tell us: its fields are neither resolved nor completed, and types that can
+ * never match are not reported.
  */
 @RequiresReadLock
-suspend fun TableGenType.refinedBy(valueType: TableGenType, context: TableGenCompilationContext): TableGenType =
+suspend fun TableGenType.refinedBy(value: TableGenValue, context: TableGenCompilationContext): TableGenType =
+    if (value.isOrContainsUnknown()) withUnknownRecords() else refinedByType(value.type, context)
+
+/**
+ * Returns the more precise type of a location of this declared type, given that it holds a known value of
+ * [valueType]. Implements [refinedBy] for values that are not unknown.
+ *
+ * This declared type is returned if [valueType] is not known to be convertible to it.
+ */
+@RequiresReadLock
+private suspend fun TableGenType.refinedByType(valueType: TableGenType, context: TableGenCompilationContext): TableGenType =
     when (this) {
         is TableGenRecordType if valueType is TableGenRecordType && valueType.isConvertibleTo(this, context) == true ->
             valueType
 
         is TableGenListType if valueType is TableGenListType ->
-            TableGenListType(elementType.refinedBy(valueType.elementType, context))
+            TableGenListType(elementType.refinedByType(valueType.elementType, context))
 
         else -> this
     }
+
+/**
+ * Returns whether this value is unknown or a list containing an unknown value at any depth. The fields of records are
+ * not considered, as these do not affect the type of the record.
+ */
+private fun TableGenValue.isOrContainsUnknown(): Boolean {
+    var values = listOf(this)
+    while (values.isNotEmpty()) {
+        if (values.any { it is TableGenUnknownValue }) return true
+        // Lists may be nested to any depth no matter how deep the AST is, hence no recursion.
+        values = values.filterIsInstance<TableGenListValue>().flatMap { it.elements }
+    }
+    return false
+}
+
+/**
+ * Returns this type with every record type within it replaced by [TableGenUnknownType], for lack of a type denoting
+ * records of a class or any class deriving from it. All other types are exact even if the value is unknown, as values
+ * are converted to them on assignment.
+ */
+private fun TableGenType.withUnknownRecords(): TableGenType = when (this) {
+    is TableGenRecordType -> TableGenUnknownType
+    is TableGenListType -> TableGenListType(elementType.withUnknownRecords())
+    else -> this
+}
 
 /**
  * Returns the type that values of both [t1] and [t2] can be used as, as is required by operators yielding one of

@@ -180,9 +180,11 @@ private suspend fun typeOfFieldAccess(
     // The value may again be a field access of another 'def', and so on, to any length no matter how deep the AST is.
     // Launched, its type is computed from the bottom of the stack of some thread instead of on top of ours.
     // Fields may also be defined in terms of each other, e.g. 'def A { Foo f = B.g; }' and 'def B { Foo g = A.f; }'.
-    // TableGen rejects such cycles. The types on them are unknown, leaving the declared type as the best guess.
-    val valueType = coroutineScope { async { TableGenRecordValue(record, context).fields[identifier].type }.await() }
-    return declaredType.refinedBy(valueType, context)
+    // TableGen rejects such cycles. The values on them are unknown, like any other value that cannot be evaluated. Our
+    // types cannot express that a record is of the declared type or any class deriving from it, forcing 'refinedBy' to
+    // fall back to an unknown type for these.
+    val value = coroutineScope { async { TableGenRecordValue(record, context).fields[identifier] }.await() }
+    return declaredType.refinedBy(value, context)
 }
 
 private suspend fun typeOfBitsInit(element: TableGenBitsInitValueNode, context: TableGenCompilationContext): TableGenType {

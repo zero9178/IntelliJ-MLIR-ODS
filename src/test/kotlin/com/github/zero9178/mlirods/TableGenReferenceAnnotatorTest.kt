@@ -261,6 +261,53 @@ class TableGenReferenceAnnotatorTest : BasePlatformTestCase() {
         myFixture.checkHighlighting()
     }
 
+    fun `test access to a field of a def value that cannot be evaluated is not flagged`() {
+        // The defs of 'PrimitiveType' have computed names that are not resolved. TableGen gives the values of the fields
+        // of 'T' the type of the records they hold, which may derive from the declared type 'Type' and have 'kind'.
+        val main = myFixture.configureByText(
+            "test.td", """
+            class Type;
+            class PrimitiveType<string k> : Type {
+              string kind = k;
+            }
+            foreach k = ["u", "s"] in
+              def k # 16 : PrimitiveType<k>;
+            def T {
+              list<Type> Int16 = [s16, u16];
+              Type First = s16;
+            }
+            foreach t = T.Int16 in
+              def "x" # t.kind;
+            defvar first = T.Int16[0].kind;
+            defvar f = T.First.kind;
+        """.trimIndent()
+        )
+        installCompileCommands(
+            project, mapOf(main.virtualFile to IncludePaths(emptyList()))
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun `test access to a field of an undefined def value is flagged`() {
+        // TableGen does not fold the field access of a '?' value, leaving it with the declared type of the field.
+        val main = myFixture.configureByText(
+            "test.td", """
+            class Type;
+            class PrimitiveType : Type {
+              string kind = "s";
+            }
+            def T {
+              Type t = ?;
+            }
+            defvar k = T.t.<error descr="Record 'Type' has no field named 'kind'">kind</error>;
+        """.trimIndent()
+        )
+        installCompileCommands(
+            project, mapOf(main.virtualFile to IncludePaths(emptyList()))
+        )
+        myFixture.checkHighlighting()
+    }
+
     fun `test field access on an unresolved class is not double-flagged`() {
         // The unresolved class is already reported; the field access on it should stay quiet.
         val main = myFixture.configureByText(

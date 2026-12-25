@@ -138,6 +138,22 @@ class TypeComputationTest : BasePlatformTestCase() {
         )
     }
 
+    fun `test field access of def with unknown list elements yields unknown element type`() {
+        // The name of the def is computed and not resolved. The list holds records of any class deriving from 'Foo'.
+        doTestString(
+            """
+            class Foo;
+            class Derived : Foo;
+            foreach n = ["a"] in
+              def n # "_computed" : Derived;
+            def Bar {
+                list<Foo> foo = [a_computed, Derived<>];
+            }
+            defvar <caret>v = Bar.foo;
+        """.trimIndent(), "list<?>"
+        )
+    }
+
     fun `test field access of def with undef value yields declared type`() {
         doTestString(
             """
@@ -194,6 +210,7 @@ class TypeComputationTest : BasePlatformTestCase() {
     }
 
     fun `test field access of def with cyclic values`() {
+        // TableGen rejects the cycle. The values on it are unknown and so is the class of the records they would be.
         doTestString(
             """
             class Foo;
@@ -204,7 +221,7 @@ class TypeComputationTest : BasePlatformTestCase() {
                 Foo g = A.f;
             }
             defvar <caret>v = A.f;
-        """.trimIndent(), "Foo"
+        """.trimIndent(), "?"
         )
     }
 
@@ -730,6 +747,22 @@ class TypeComputationTest : BasePlatformTestCase() {
 
     // Whether 'D' can be used as a 'C0' depends on every class in between. Following a base class is launched rather
     // than called, making the depth of the hierarchy a matter of the heap rather than the stack.
+    fun `test field holding deeply nested value does not overflow the stack`() {
+        // TableGen rejects assigning the list to 'x'. The nesting of the value grows with every 'defvar'.
+        val chain = (1..<5000).joinToString("\n") { "defvar a$it = [a${it - 1}];" }
+        val type = typeAtCaret(
+            """
+            |defvar a0 = [1];
+            |$chain
+            |def T {
+            |  int x = a4999;
+            |}
+            |defvar <caret>v = T.x;
+        """.trimMargin(), onSmallStack = true
+        )
+        assertEquals(TableGenIntType, type)
+    }
+
     fun `test common type of long class chain does not overflow the stack`() {
         val chain = (1..<1000).joinToString("\n") { "class C$it : C${it - 1};" }
         val type = typeAtCaret(
