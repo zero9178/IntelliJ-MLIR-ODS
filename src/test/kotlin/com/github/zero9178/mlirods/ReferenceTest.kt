@@ -1363,6 +1363,20 @@ class ReferenceTest : BasePlatformTestCase() {
         assertEquals("i", element.name)
     }
 
+    fun `test named arg of multiclass resolves`() {
+        val element = doTestInline<TableGenTemplateArgDecl>(
+            """
+            multiclass M<int i, int j> {
+                def a;
+            }
+
+            defm d : M<j = 1, <caret>i = 0>;
+        """.trimIndent()
+        )
+        assertEquals("i", element.name)
+        assertEquals("M", element.parentOfType<TableGenMulticlassStatement>()?.name)
+    }
+
     // Positional arguments do not expose a UI reference.
     fun `test positional arg has no reference`() = assertNull(
         resolveAcrossFiles(
