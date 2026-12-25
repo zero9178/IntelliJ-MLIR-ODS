@@ -377,6 +377,10 @@ intellijPlatformTesting {
         register("runCL") {
             type = IntelliJPlatformType.CLion
             version = providers.gradleProperty("platformVersion")
+            // CLion modifies its own installation when run. By default, that is the one within the Gradle cache shared by
+            // all projects and worktrees, which Gradle then extracts again, breaking other builds using it at the time.
+            // Run a copy private to this project instead.
+            useCache = true
             sandboxDirectory = intellijPlatform.sandboxContainer.dir("runCL-sandbox")
             task {
                 jvmArgumentProviders += CommandLineArgumentProvider {
