@@ -5,7 +5,6 @@ import com.intellij.lang.PsiBuilder
 import com.intellij.lang.PsiBuilderUtil
 import com.intellij.lang.WhitespacesAndCommentsBinder
 import com.intellij.lang.WhitespacesBinders
-import com.intellij.lang.folding.CustomFoldingProvider
 import com.intellij.lang.parser.GeneratedParserUtilBase
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.TokenSet
@@ -31,13 +30,6 @@ class TableGenParserUtil {
          */
         @JvmField
         val DOC_COMMENT_RIGHT_BINDER: WhitespacesAndCommentsBinder = WhitespacesBinders.trailingCommentsBinder(COMMENTS)
-
-        /**
-         * Returns true if [comment] is the start or end of a custom folding region.
-         */
-        private fun isFoldingRegionMarker(comment: String) = CustomFoldingProvider.getAllProviders().any {
-            it.isCustomRegionStart(comment) || it.isCustomRegionEnd(comment)
-        }
 
         /**
          * Returns the binder making the element started by [marker] start at the comments documenting it, if any.
@@ -88,8 +80,7 @@ class TableGenParserUtil {
          *
          * These are the comments of the contiguous comment block ending on the line directly above the element. A blank
          * line detaches a comment block from the element, and a comment sharing a line with preceding code trails that
-         * code rather than documenting the element. The markers of folding regions end the block as well: they concern
-         * more than the element, and are only matched with each other if none of them is part of an element.
+         * code rather than documenting the element.
          */
         private fun docCommentTokenCount(builder: PsiBuilder, start: Int): Int {
             fun text(token: Int) = PsiBuilderUtil.rawTokenText(builder, token)
@@ -104,7 +95,6 @@ class TableGenParserUtil {
             while (isWhitespace(first - 1) && text(first - 1).count { it == '\n' } == 1) {
                 val comment = first - 2
                 if (builder.rawLookup(comment) !in COMMENTS || !startsLine(comment)) break
-                if (isFoldingRegionMarker(text(comment).toString())) break
 
                 first = comment
             }

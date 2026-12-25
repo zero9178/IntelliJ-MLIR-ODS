@@ -49,10 +49,7 @@ else
   // Within else.
   def K;
 
-// region Not documentation.
-// Within region.
 class L;
-// endregion
 class M;// Trailing without a space.
 class N;
 
