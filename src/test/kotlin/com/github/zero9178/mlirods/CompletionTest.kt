@@ -830,6 +830,25 @@ class CompletionTest : BasePlatformTestCase() {
         assertDoesntContain(collection, "ClassAfter", "DefAfter", "DefIncluderAfter")
     }
 
+    fun `test right operand of paste only suggests local variables`() = doTest(
+        """
+            defvar globalVar = "g";
+            def globalDef;
+            multiclass M<string arg> {
+                defvar localVar = "l";
+                def _ # <caret>;
+            }
+        """.trimIndent(), "arg", "localVar", doesNotContain = listOf("globalVar", "globalDef")
+    )
+
+    fun `test right operand of list concatenation suggests globals`() = doTest(
+        """
+            defvar globalVar = [1];
+            defvar other = [2];
+            defvar l = [3] # <caret>;
+        """.trimIndent(), "globalVar", "other"
+    )
+
     fun `test first name of defm only suggests multiclasses`() = doTest(
         """
             class C;
