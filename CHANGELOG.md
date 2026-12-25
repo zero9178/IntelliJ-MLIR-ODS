@@ -40,6 +40,10 @@
 - Comments preceding a `defvar` that is local to a scope, e.g. the body of a class, are no longer shown in its quick
   documentation. These usually explain the implementation.
 
+### Fixed
+
+- Analysis no longer slows down drastically for values computed through long chains of classes or of other values.
+
 ## [0.18.0] - 2026-12-08
 
 ### Added
