@@ -17,6 +17,7 @@ import com.intellij.openapi.util.NlsSafe
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vfs.toNioPathOrNull
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiNameIdentifierOwner
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.PsiReference
 import com.intellij.psi.StubBasedPsiElement
@@ -69,6 +70,11 @@ class TableGenPsiImplUtil {
         @JvmStatic
         fun getReference(element: TableGenAbstractClassRef): PsiReference? {
             return TableGenClassReference(element)
+        }
+
+        @JvmStatic
+        fun getReference(element: TableGenTypeIdentifierNode): PsiReference? {
+            return TableGenTypeIdentifierReference(element)
         }
 
         @JvmStatic
@@ -219,11 +225,14 @@ class TableGenPsiImplUtil {
             return element.nameIdentifier?.text
         }
 
+        @JvmStatic
+        fun getName(element: TableGenDeftypeStatement): String? = element.stub?.name ?: element.nameIdentifier?.text
+
         /**
          * Replaces the name within [element] using [name].
          */
         @JvmStatic
-        fun setName(element: TableGenIdentifierElement, name: @NlsSafe String): PsiElement? {
+        fun setName(element: PsiNameIdentifierOwner, name: @NlsSafe String): PsiElement? {
             element.nameIdentifier?.replace(createIdentifier(element.project, name))
             return element
         }
@@ -233,7 +242,7 @@ class TableGenPsiImplUtil {
          * without any documentation.
          */
         @JvmStatic
-        fun getTextOffset(element: TableGenIdentifierElement): Int {
+        fun getTextOffset(element: PsiNameIdentifierOwner): Int {
             return element.nameIdentifier?.textOffset
                 ?: (element as? TableGenDocumentedElement)?.startOffsetSkippingDocumentation
                 ?: element.startOffset
@@ -298,10 +307,6 @@ class TableGenPsiImplUtil {
         @JvmStatic
         fun toTypeBlocking(element: TableGenBitsTypeNode, context: TableGenCompilationContext) =
             TableGenBitsType(element.integer?.let { getIntegerValue(it) })
-
-        @JvmStatic
-        fun toTypeBlocking(element: TableGenTypeIdentifierNode, context: TableGenCompilationContext) =
-            TableGenRecordType.create(element)
 
         @JvmStatic
         fun evaluateAtomic(element: TableGenIntegerValueNode): TableGenIntegerValue? {

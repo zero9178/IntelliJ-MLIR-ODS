@@ -30,8 +30,8 @@ interface TableGenAbstractRefEx : PsiElement, TableGenReferencingElement {
      * and 'multiclass' statements, this is a multiclass or, within a 'defm', a class. Of the statements of a class, its
      * definition is preferred to its declarations.
      *
-     * What a reference names need not be a class or multiclass. Anything requiring a class uses
-     * [TableGenAbstractClassRefEx.referencedClass].
+     * Not every reference names a class or multiclass, as a type may name a type alias instead. Anything requiring a
+     * class uses [TableGenAbstractClassRefEx.referencedClass].
      */
     override fun referencedDefinitionBlocking(context: TableGenCompilationContext): PsiElement? =
         preferDefinition(

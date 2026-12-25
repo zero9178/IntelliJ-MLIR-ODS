@@ -64,6 +64,7 @@ class LexerTest : LexerTestCase() {
             foreach
             defm
             defset
+            deftype
             defvar
             field
             if
@@ -101,6 +102,8 @@ class LexerTest : LexerTestCase() {
                 "defm ('defm')\n" +
                 "WHITE_SPACE ('\\n')\n" +
                 "defset ('defset')\n" +
+                "WHITE_SPACE ('\\n')\n" +
+                "deftype ('deftype')\n" +
                 "WHITE_SPACE ('\\n')\n" +
                 "defvar ('defvar')\n" +
                 "WHITE_SPACE ('\\n')\n" +

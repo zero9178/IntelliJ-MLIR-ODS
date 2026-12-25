@@ -96,8 +96,8 @@ private table_gen_file_item_statement ::= !<<eof>> statement {
     recoverWhile=table_gen_file_item_statement_recover
 }
 private table_gen_file_item_statement_recover ::= !(<<eof>> | top_level_statement_follows)
-private top_level_statement_follows ::= 'def' | 'include' | 'class' | 'defm' | 'defset' | 'defvar' | 'dump' | 'foreach'
-                                      | 'if' | 'let' | 'multiclass' | 'assert'
+private top_level_statement_follows ::= 'def' | 'include' | 'class' | 'defm' | 'defset' | 'deftype' | 'defvar' | 'dump'
+                                      | 'foreach' | 'if' | 'let' | 'multiclass' | 'assert'
 
 // Exit early if this is a trailing comma before closing. Otherwise, we assume a value is meant to come after.
 // If a value failed to parse we recover by finding either the next comma or the closing token.
@@ -182,8 +182,7 @@ private statement ::= assert_statement
     recoverWhile=statement_recover
 }
 private statement_recover ::= !(statement_follows)
-private statement_follows ::= 'def' | 'include' | 'class' | 'defm' | 'defset' | 'defvar' | 'dump' | 'foreach'
-                            | 'if' | 'let' | 'multiclass' | 'assert' | '}' | 'else'
+private statement_follows ::= top_level_statement_follows | '}' | 'else'
 
 others_statement ::= BLOCK_COMMENT
                    | LINE_COMMENT
@@ -486,7 +485,30 @@ defset_statement ::= 'defset' type_node IDENTIFIER '=' '{' statement* '}' {
         "com.github.zero9178.mlirods.language.psi.TableGenStatementContainer"
     ]
 }
-deftype_statement ::= 'deftype' IDENTIFIER '=' type_node ';' {pin=1}
+deftype_statement ::= &'deftype' doc_comment? 'deftype' IDENTIFIER '=' type_node ';' {
+    pin=3
+    implements=[
+        documented_element
+        // Required for grammar kit to resolve the 'toString' method to 'TableGenPsiImplUtil'.
+        "com.intellij.psi.PsiElement"
+        "com.intellij.psi.PsiNameIdentifierOwner"
+        "com.intellij.psi.NavigatablePsiElement"
+        "com.github.zero9178.mlirods.language.psi.impl.TableGenDeftypeStatementEx"
+        scope_item
+    ]
+    methods=[
+        nameIdentifier='IDENTIFIER'
+
+        toString
+        getName
+        setName
+        getTextOffset
+        getPresentation
+    ]
+    stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDeftypeStatementStub"
+    elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenDeftypeStatementStubElementType"
+    hooks=[leftBinder="docCommentOwnerBinder(builder_, marker_)"]
+}
 defvar_statement ::= &'defvar' defvar_doc_comment? 'defvar' IDENTIFIER '=' value_node ';' {
     pin=3
     implements=[
@@ -726,7 +748,6 @@ type_identifier_node ::= IDENTIFIER {
         getClassName
         getReference
         toString
-        toTypeBlocking
     ]
     implements=[
         abstract_class_ref

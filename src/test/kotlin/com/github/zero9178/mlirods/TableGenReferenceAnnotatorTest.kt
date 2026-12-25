@@ -186,6 +186,35 @@ class TableGenReferenceAnnotatorTest : BasePlatformTestCase() {
         myFixture.checkHighlighting()
     }
 
+    fun `test type alias is not flagged`() {
+        val main = myFixture.configureByText(
+            "test.td", """
+            deftype Foo = int;
+            class C {
+                Foo x;
+            }
+        """.trimIndent()
+        )
+        installCompileCommands(
+            project, mapOf(main.virtualFile to IncludePaths(emptyList()))
+        )
+        myFixture.checkHighlighting()
+    }
+
+    fun `test type alias used as a class is flagged`() {
+        // Type aliases live in a namespace of their own, so only a type may name one.
+        val main = myFixture.configureByText(
+            "test.td", """
+            deftype Foo = int;
+            def D : <error descr="Cannot resolve class 'Foo'">Foo</error>;
+        """.trimIndent()
+        )
+        installCompileCommands(
+            project, mapOf(main.virtualFile to IncludePaths(emptyList()))
+        )
+        myFixture.checkHighlighting()
+    }
+
     fun `test access to a non-existent field is flagged`() {
         val main = myFixture.configureByText(
             "test.td", """

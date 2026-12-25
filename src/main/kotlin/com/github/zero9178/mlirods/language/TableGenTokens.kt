@@ -29,6 +29,7 @@ val KEYWORDS = TokenSet.create(
     TableGenTypes.FOREACH,
     TableGenTypes.DEFM,
     TableGenTypes.DEFSET,
+    TableGenTypes.DEFTYPE,
     TableGenTypes.DEFVAR,
     TableGenTypes.FIELD,
     TableGenTypes.IF,

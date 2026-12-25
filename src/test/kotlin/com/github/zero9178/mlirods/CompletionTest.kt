@@ -981,6 +981,62 @@ class CompletionTest : BasePlatformTestCase() {
         assertDoesntContain(collection, "M", "MOther")
     }
 
+    fun `test deftype completion in type`() = doTestTyping(
+        """
+            deftype AliasLong = int;
+            class A {
+                Alias<caret>
+            }
+        """.trimIndent(), """
+            deftype AliasLong = int;
+            class A {
+                AliasLong<caret>
+            }
+        """.trimIndent()
+    )
+
+    fun `test deftype completion in deftype`() = doTestTyping(
+        """
+            deftype AliasLong = int;
+            deftype Other = Alias<caret>;
+        """.trimIndent(), """
+            deftype AliasLong = int;
+            deftype Other = AliasLong<caret>;
+        """.trimIndent()
+    )
+
+    // An alias is only defined once its type is parsed, which is why the other one is inserted without a lookup being
+    // shown.
+    fun `test deftype completion does not suggest the alias itself`() = doTestTyping(
+        """
+            deftype AliasLong = int;
+            deftype AliasOther = Alias<caret>;
+        """.trimIndent(), """
+            deftype AliasLong = int;
+            deftype AliasOther = AliasLong<caret>;
+        """.trimIndent()
+    )
+
+    fun `test deftype completion within the same block`() = doTestTyping(
+        """
+            class A { int x; }
+            let x = 1 in {
+                deftype AliasLong = int;
+                class C : A {
+                    Alias<caret>
+                }
+            }
+        """.trimIndent(), """
+            class A { int x; }
+            let x = 1 in {
+                deftype AliasLong = int;
+                class C : A {
+                    AliasLong<caret>
+                }
+            }
+        """.trimIndent()
+    )
+
     fun `test class completion within the same block`() = doTestTyping(
         """
             class A { int x; }
@@ -1009,6 +1065,38 @@ class CompletionTest : BasePlatformTestCase() {
             def d : ALong;
             assert !isa<ALong<caret>>(d), "";
             class AOther;
+        """.trimIndent()
+    )
+
+    fun `test deftype completion only suggests what precedes the caret`() = doTest(
+        """
+            class A {
+                Alias<caret>
+            }
+            deftype AliasLong = int;
+        """.trimIndent(), doesNotContain = listOf("AliasLong")
+    )
+
+    fun `test deftype completion not in value`() = doTest(
+        """
+            deftype AliasLong = int;
+            defvar l = Alias<caret>;
+        """.trimIndent(), doesNotContain = listOf("AliasLong")
+    )
+
+    fun `test deftype cross file access lookup`() = doCrossFileTestTyping(
+        """
+            deftype AliasLong = int;
+        """.trimIndent(), """
+            include "other.td"
+            class A {
+                Alias<caret>
+            }
+        """.trimIndent(), """
+            include "other.td"
+            class A {
+                AliasLong<caret>
+            }
         """.trimIndent()
     )
 

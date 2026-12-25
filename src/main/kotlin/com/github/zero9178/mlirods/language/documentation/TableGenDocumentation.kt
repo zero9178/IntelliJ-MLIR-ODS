@@ -8,6 +8,7 @@ import com.github.zero9178.mlirods.language.generated.psi.TableGenBangOperatorDe
 import com.github.zero9178.mlirods.language.generated.psi.TableGenForeachIterator
 import com.github.zero9178.mlirods.language.generated.psi.TableGenClassStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefStatement
+import com.github.zero9178.mlirods.language.generated.psi.TableGenDeftypeStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefvarStatement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDocumentedElement
 import com.github.zero9178.mlirods.language.generated.psi.TableGenFieldBodyItem
@@ -270,15 +271,23 @@ private fun definition(element: PsiElement): Definition =
             }
 
             is TableGenDefvarStatement -> {
-                // The whole statement except for its terminating semicolon.
-                val semicolon = element.lastChild?.takeIf { it.elementType == TableGenTypes.SEMICOLON }
-                generateSequence(element.firstChild) { it.nextSibling }.takeWhile { it != semicolon }.forEach {
-                    appendSource(it)
-                }
+                appendStatementSource(element)
                 appendInferredType(element)
             }
+
+            is TableGenDeftypeStatement -> appendStatementSource(element)
         }
     }.build()
+
+/**
+ * Appends the source of [statement] except for its terminating semicolon.
+ */
+private fun DefinitionBuilder.appendStatementSource(statement: PsiElement) {
+    val semicolon = statement.lastChild?.takeIf { it.elementType == TableGenTypes.SEMICOLON }
+    generateSequence(statement.firstChild) { it.nextSibling }.takeWhile { it != semicolon }.forEach {
+        appendSource(it)
+    }
+}
 
 /**
  * Appends [code] highlighted as TableGen. Unlike highlighting it as a whole, line breaks at the start and end of [code]

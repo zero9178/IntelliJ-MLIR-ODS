@@ -743,6 +743,76 @@ class TypeComputationTest : BasePlatformTestCase() {
         assertEquals("C0", type.toString())
     }
 
+    fun `test deftype alias`() {
+        doTest(
+            """
+            deftype Foo = int;
+            class C {
+                Foo x;
+            }
+            def D : C;
+            defvar <caret>v = D.x;
+        """.trimIndent(), TableGenIntType
+        )
+    }
+
+    fun `test deftype alias chain`() {
+        doTest(
+            """
+            deftype Foo = int;
+            deftype Bar = Foo;
+            class C {
+                Bar x;
+            }
+            def D : C;
+            defvar <caret>v = D.x;
+        """.trimIndent(), TableGenIntType
+        )
+    }
+
+    fun `test deftype alias of list`() {
+        doTest(
+            """
+            deftype Ints = list<int>;
+            class C {
+                Ints x;
+            }
+            def D : C;
+            defvar <caret>v = D.x;
+        """.trimIndent(), TableGenListType(TableGenIntType)
+        )
+    }
+
+    // Every alias names the previous one. Following an alias is launched rather than called, making the length of the
+    // chain a matter of the heap rather than the stack.
+    fun `test deep chain of type aliases does not overflow the stack`() {
+        val depth = 500
+        val type = typeAtCaret(buildString {
+            appendLine("deftype T0 = int;")
+            for (i in 1..depth) appendLine("deftype T$i = T${i - 1};")
+            appendLine("class C {")
+            appendLine("    T$depth x;")
+            appendLine("}")
+            appendLine("def D : C;")
+            appendLine("defvar <caret>v = D.x;")
+        }.trim(), onSmallStack = true)
+        assertEquals(TableGenIntType, type)
+    }
+
+    fun `test deep chain of type aliases within lists does not overflow the stack`() {
+        val depth = 500
+        val type = typeAtCaret(buildString {
+            appendLine("deftype T0 = int;")
+            for (i in 1..depth) appendLine("deftype T$i = list<T${i - 1}>;")
+            appendLine("class C {")
+            appendLine("    T$depth x;")
+            appendLine("}")
+            appendLine("def D : C;")
+            appendLine("defvar <caret>v = D.x;")
+        }.trim(), onSmallStack = true)
+        assertEquals((1..depth).fold<_, TableGenType>(TableGenIntType) { type, _ -> TableGenListType(type) }, type)
+    }
+
     /**
      * Returns the type of the 'defvar' at the caret within [source], computed on a small stack if [onSmallStack], see
      * [computeOnSmallStack].
@@ -752,6 +822,35 @@ class TypeComputationTest : BasePlatformTestCase() {
         val statement = requireNotNull(myFixture.elementAtCaret.parentOfType<TableGenDefvarStatement>(withSelf = true))
         val compute = { statement.valueNode?.typeBlocking(TableGenCompilationContext.activeFor(statement)) }
         return if (onSmallStack) computeOnSmallStack { checkNotNull(compute()) } else compute()
+    }
+
+    // Naming both a class and an alias is an error TableGen reports; the latest of them is assumed to be meant.
+    fun `test deftype following a class of the same name`() {
+        doTest(
+            """
+            class Foo;
+            deftype Foo = int;
+            class C {
+                Foo x;
+            }
+            def D : C;
+            defvar <caret>v = D.x;
+        """.trimIndent(), TableGenIntType
+        )
+    }
+
+    fun `test class following a deftype of the same name`() {
+        doTestString(
+            """
+            deftype Foo = int;
+            class Foo;
+            class C {
+                Foo x;
+            }
+            def D : C;
+            defvar <caret>v = D.x;
+        """.trimIndent(), "Foo"
+        )
     }
 
     fun doTest(source: String, expectedType: TableGenType) {

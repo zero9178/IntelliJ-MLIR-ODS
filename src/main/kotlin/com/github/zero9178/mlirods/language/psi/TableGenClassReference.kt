@@ -21,7 +21,19 @@ import com.intellij.psi.util.startOffset
 import com.intellij.util.concurrency.annotations.RequiresReadLock
 
 /**
- * Implements the lookup procedure for classes.
+ * Returns every statement of the file starting before [positionToken], no matter which blocks it is nested in, that may
+ * introduce the name of a class or type alias. This includes the statements [positionToken] is within. TableGen allows
+ * aliases within any block and classes within 'let' and 'defset' statements, but neither within a multiclass.
+ */
+internal fun statementsBefore(positionToken: PsiElement): Sequence<PsiElement> {
+    val file = positionToken.containingFile as? TableGenFile ?: return emptySequence()
+    val offset = positionToken.startOffset
+    return file.nestedStatements { it !is TableGenMulticlassStatement }.takeWhile { it.startOffset < offset }
+}
+
+/**
+ * Implements the lookup procedure for references that only ever name a class. An identifier naming a type may refer to a
+ * type alias as well and is implemented by [TableGenTypeIdentifierReference].
  */
 class TableGenClassReference(element: TableGenAbstractClassRef) :
     PsiReferenceBase.Poly<TableGenAbstractClassRef>(element) {
@@ -81,18 +93,11 @@ class TableGenClassReference(element: TableGenAbstractClassRef) :
          *
          * Within the parent list of a class, the class itself is never a variant, see [isOwnClassVariant].
          */
-        fun getVariants(positionToken: PsiElement): Sequence<LookupElement> {
-            val file = positionToken.containingFile as? TableGenFile ?: return emptySequence()
-            val offset = positionToken.startOffset
-            // Every statement starting before the element within the file, no matter which blocks it is nested in. This
-            // includes the class the element is in, which TableGen defines before parsing its parent list and body.
-            // TableGen allows classes within 'let' and 'defset' statements, but not within a multiclass.
-            return file.nestedStatements { it !is TableGenMulticlassStatement }.takeWhile {
-                it.startOffset < offset
-            }.filterIsInstance<TableGenClassStatement>().filterNot {
+        fun getVariants(positionToken: PsiElement): Sequence<LookupElement> =
+            // This includes the class the element is in, which TableGen defines before parsing its parent list and body.
+            statementsBefore(positionToken).filterIsInstance<TableGenClassStatement>().filterNot {
                 isOwnClassVariant(it, positionToken)
             }.map { createLookupElement(it, positionToken) }
-        }
 
         /**
          * Returns whether completing [variant] at [positionToken] would make a class derive from itself, see

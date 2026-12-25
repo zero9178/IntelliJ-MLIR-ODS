@@ -96,6 +96,7 @@ LINE_COMMENT=("//")[^\r\n]*
 ("foreach")                                     { return TableGenTypes.FOREACH; }
 ("defm")                                        { return TableGenTypes.DEFM; }
 ("defset")                                      { return TableGenTypes.DEFSET; }
+("deftype")                                     { return TableGenTypes.DEFTYPE; }
 ("defvar")                                      { return TableGenTypes.DEFVAR; }
 ("field")                                       { return TableGenTypes.FIELD; }
 ("if")                                          { return TableGenTypes.IF; }
