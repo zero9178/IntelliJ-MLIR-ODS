@@ -42,10 +42,9 @@ private val initializePaths by lazy {
  * Returns the context to run [ide] with this plugin, and the one supporting the tests, installed. [name] identifies the
  * test and [projectHome] is the directory of the project it is going to open.
  *
- * Tests interacting with the user interface have to set [needsUi]. These require a display, with the framework using
- * 'xvfb-run' if there is none.
+ * Tests interacting with the user interface have to pass the [display] to show it on.
  */
-internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, needsUi: Boolean = false): IDETestContext {
+internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, display: TestDisplay? = null): IDETestContext {
     initializePaths
     val testCase = TestCase(ide, LocalProjectInfo(projectHome)).withVersion(System.getProperty("platform.version"))
     return Starter.newContext(name, testCase).apply {
@@ -61,9 +60,15 @@ internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, needsU
         // Existing users are greeted by a modal dialog offering a tour of the user interface instead.
         applyVMOptionsPatch { addSystemProperty("ide.experimental.ui.onboarding", false) }
         // Without any user interface by default. Showing it is of use when debugging the test.
-        if (!needsUi && System.getProperty("integration.test.headless").toBoolean())
+        if (display == null && System.getProperty("integration.test.headless").toBoolean())
             applyVMOptionsPatch { inHeadlessMode() }
-        // Wayland does not let the framework click on anything.
-        if (needsUi && SystemInfo.isLinux) applyVMOptionsPatch { addSystemProperty("awt.toolkit.name", "XToolkit") }
+        // The display is one of an X server, which the IDE would not use if the user's session is a Wayland one.
+        if (display != null && SystemInfo.isLinux) applyVMOptionsPatch {
+            addSystemProperty("awt.toolkit.name", "XToolkit")
+            // Java otherwise simulates input through the desktop portal of the Wayland session, which first asks the user
+            // for permission, rather than through the X server. Unlike being unset, being empty overrides the session's.
+            withEnv("WAYLAND_DISPLAY", "")
+            display.name?.let { withEnv("DISPLAY", it) }
+        }
     }
 }
