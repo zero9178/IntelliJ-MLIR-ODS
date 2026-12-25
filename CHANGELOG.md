@@ -43,6 +43,9 @@
 ### Fixed
 
 - Analysis no longer slows down drastically for values computed through long chains of classes or of other values.
+- Accessing a field of a record taken from a field of a `def` whose value cannot be evaluated, e.g. as it refers to a
+  `def` with a computed name, is no longer reported as an error if only a class deriving from the declared type of the
+  field has the accessed field. This affected e.g. `foreach` iterators over such fields.
 
 ## [0.18.0] - 2026-12-08
 
