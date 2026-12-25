@@ -2,7 +2,6 @@ package com.github.zero9178.mlirods
 
 import com.github.zero9178.mlirods.model.IncludePaths
 import com.intellij.codeInsight.daemon.LineMarkerInfo
-import com.intellij.codeInsight.daemon.impl.DaemonCodeAnalyzerImpl
 import com.intellij.codeInsight.navigation.NavigationGutterIconRenderer
 import com.intellij.testFramework.ExpectedHighlightingData
 import com.intellij.testFramework.IndexingTestUtil
@@ -126,8 +125,9 @@ class LineMarkerTest : BasePlatformTestCase() {
         val data = ExpectedHighlightingData(document, false, false)
         data.init()
 
-        myFixture.doHighlighting()
-        val markerInfos = DaemonCodeAnalyzerImpl.getLineMarkers(document, project)
+        val markerInfos = myFixture.findAllGutters()
+            .filterIsInstance<LineMarkerInfo.LineMarkerGutterIconRenderer<*>>()
+            .map { it.lineMarkerInfo }
         data.checkLineMarkers(file, markerInfos, document.text)
     }
 }

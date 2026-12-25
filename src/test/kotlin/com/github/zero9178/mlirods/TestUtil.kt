@@ -2,7 +2,7 @@ package com.github.zero9178.mlirods
 
 import com.github.zero9178.mlirods.model.*
 import com.intellij.openapi.application.impl.TestOnlyThreading
-import com.intellij.openapi.application.runReadAction
+import com.intellij.openapi.application.runReadActionBlocking
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.VirtualFile
@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeout
 import kotlin.time.Duration.Companion.seconds
 
@@ -138,13 +139,16 @@ fun <T : Any> computeOnSmallStack(action: () -> T): T {
     var failure: Throwable? = null
     val thread = Thread(null, {
         try {
-            result = runReadAction(action)
+            result = runReadActionBlocking(action)
         } catch (t: Throwable) {
             failure = t
         }
     }, "small stack", 512 * 1024)
-    thread.start()
-    thread.join(60_000)
+    // The read action yields to pending write actions, which cannot proceed while the EDT is blocked.
+    awaitOffEdt {
+        thread.start()
+        runInterruptible(Dispatchers.IO) { thread.join() }
+    }
     failure?.let { throw it }
     return checkNotNull(result) { "computation did not finish" }
 }

@@ -128,7 +128,7 @@ class TableGenWorkspaceModelService(private val project: Project, cs: CoroutineS
         if (urls == currentUrls) return
 
         workspaceModel.update("Update TableGen content roots") { storage ->
-            val roots = ownFiles.map { urlManager.getOrCreateFromUrl(it.url) }
+            val roots = ownFiles.map { urlManager.storeAndGet(it.url) }
 
             // Drop the module contributed previously; removing it cascades to its content roots.
             storage.entities(ModuleEntity::class.java)

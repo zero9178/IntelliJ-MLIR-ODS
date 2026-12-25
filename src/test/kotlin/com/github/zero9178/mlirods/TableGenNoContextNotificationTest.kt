@@ -30,7 +30,7 @@ class TableGenNoContextNotificationTest : BasePlatformTestCase() {
         val data = provider.collectNotificationData(project, file.virtualFile)
         assertNotNull(data)
 
-        val editor = FileEditorManager.getInstance(project).openFile(file.virtualFile, true).first()
+        val editor = FileEditorManager.getInstance(project).getEditors(file.virtualFile).first()
         // The banner is shown for a fresh editor...
         assertNotNull(data!!.apply(editor))
 

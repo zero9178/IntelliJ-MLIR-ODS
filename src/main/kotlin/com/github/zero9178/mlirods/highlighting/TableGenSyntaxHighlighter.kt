@@ -32,7 +32,7 @@ internal class TableGenSyntaxHighlighter : SyntaxHighlighterBase() {
      * @param tokenType The token type for which the highlighting is requested.
      * @return The array of text attribute keys.
      */
-    override fun getTokenHighlights(tokenType: IElementType?): Array<TextAttributesKey> = when (tokenType) {
+    override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         TableGenTypes.INTEGER, TableGenTypes.BINARY_INTEGER -> arrayOf(NUMBER)
         TableGenTypes.BLOCK_COMMENT -> arrayOf(BLOCK_COMMENT)
         TableGenTypes.LINE_COMMENT -> arrayOf(LINE_COMMENT)

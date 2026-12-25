@@ -3,6 +3,7 @@ package com.github.zero9178.mlirods
 import com.intellij.driver.client.Remote
 import com.intellij.ide.starter.di.di
 import com.intellij.ide.starter.ide.IDETestContext
+import com.intellij.ide.starter.ide.setProjectTrusted
 import com.intellij.ide.starter.models.IdeInfo
 import com.intellij.ide.starter.models.TestCase
 import com.intellij.ide.starter.path.GlobalPaths
@@ -50,7 +51,7 @@ internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, displa
     return Starter.newContext(name, testCase).apply {
         pluginConfigurator.installPluginFromPath(Path(System.getProperty("path.to.build.plugin")))
         pluginConfigurator.installPluginFromDir(Path(System.getProperty("integration.test.plugin")))
-        addProjectToTrustedLocations()
+        setProjectTrusted()
         // The plugin does not need anything a subscription is required for. Not having the IDE load these features also
         // makes the tests independent of whether the machine has a license.
         disableUltimateModule()
@@ -59,6 +60,8 @@ internal fun newIdeContext(name: String, ide: IdeInfo, projectHome: Path, displa
         removeMigrateConfigAndCreateStubFile()
         // Existing users are greeted by a modal dialog offering a tour of the user interface instead.
         applyVMOptionsPatch { addSystemProperty("ide.experimental.ui.onboarding", false) }
+        // The welcome screen is otherwise a project of its own, leaving more than one project open.
+        applyVMOptionsPatch { addSystemProperty("idea.welcome.screen.non.modal.enabled", false) }
         // Without any user interface by default. Showing it is of use when debugging the test.
         if (display == null && System.getProperty("integration.test.headless").toBoolean())
             applyVMOptionsPatch { inHeadlessMode() }

@@ -44,7 +44,10 @@
                 implementation="com.github.zero9178.mlirods.language.highlighting.TableGenSemanticTokensAnnotator"/>
         <highlightVisitor
                 implementation="com.github.zero9178.mlirods.language.highlighting.TableGenDumbAwareSemanticTokensAnnotator"/>
-        <colorSettingsPage implementation="com.github.zero9178.mlirods.color.TableGenColorSettingsPage"/>
+        <colorSettings implementation="com.github.zero9178.mlirods.color.TableGenColorSettingsPage"
+                       id="tableGen"
+                       bundle="messages.MyBundle"
+                       key="tableGen.settings.displayName"/>
         <lang.foldingBuilder language="TableGen"
                              implementationClass="com.github.zero9178.mlirods.language.TableGenFoldingBuilder"/>
         <lang.elementManipulator

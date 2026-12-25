@@ -29,6 +29,7 @@
 
 ### Changed
 
+- The plugin now requires 2026.3 or newer.
 - Block comments nest, as in TableGen: a `/*` within a comment has to be closed as well before the comment ends.
 - A macro defined by `#define` now applies to every `#ifdef` and `#ifndef` directive following it in the text of the
   compilation, as in TableGen: to those of the files included after it and to those of a file including the file

@@ -341,6 +341,10 @@ intellijPlatformTesting {
                     excludeEngines("junit-vintage")
                 }
 
+                // The Starter framework accesses files through the file systems of the IDE, which implement interfaces
+                // internal to the JDK.
+                jvmArgs("--add-exports=java.base/sun.nio.fs=ALL-UNNAMED")
+
                 val integrationTestDir = layout.buildDirectory.dir("integrationTest")
                 systemProperty("platform.version", providers.gradleProperty("platformVersion").get())
                 // Number of times the inspections are run to arrive at a stable figure for the time they take.
