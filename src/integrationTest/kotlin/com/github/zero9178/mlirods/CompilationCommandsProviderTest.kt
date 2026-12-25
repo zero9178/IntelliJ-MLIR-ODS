@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.seconds
 class CompilationCommandsProviderTest {
 
     @Test
-    fun userSpecifiedFile() {
+    fun userSpecifiedFile(): Unit = TestDisplay.open().use { display ->
         val directory = Path(System.getProperty("integration.test.dir")).resolve("projects/userSpecifiedFile")
         directory.deleteRecursively()
         val home = directory.resolve("project").createDirectories()
@@ -50,7 +50,7 @@ class CompilationCommandsProviderTest {
             """.trimIndent()
         )
 
-        newIdeContext("userSpecifiedFile", IdeInfo.IdeaUltimate, home, needsUi = true)
+        newIdeContext("userSpecifiedFile", IdeInfo.IdeaUltimate, home, display)
             .runIdeWithDriver(commandLine = ::startIdeWithoutProject, runTimeout = 10.minutes)
             .useDriverAndCloseIde {
                 assertTrue(service<ProjectOpener>().open(home.pathString)) { "failed to open project" }
