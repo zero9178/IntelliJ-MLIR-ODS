@@ -10,9 +10,8 @@ import com.jetbrains.cidr.cpp.cmake.workspace.CMakeWorkspace
 import com.jetbrains.cidr.cpp.cmake.workspace.CMakeWorkspaceListener
 import com.jetbrains.cidr.cpp.execution.CMakeBuildProfileExecutionTarget
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 private class CMakeExecutionTargetListener(private val project: Project) : ExecutionTargetListener {
@@ -30,22 +29,27 @@ private class CMakeExecutionTargetListener(private val project: Project) : Execu
 class CMakeActiveProfileService(private val project: Project, private val cs: CoroutineScope) {
 
     private val myProfileNameFlow = MutableStateFlow("")
-    private val myProfileListFlow = MutableStateFlow(emptyList<CMakeProfileInfo>())
+
+    /**
+     * Emits whenever the profiles have to be read again.
+     */
+    private val myProfilesChanged = MutableSharedFlow<Unit>(1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    // Reads the profiles sequentially, as a read started earlier could otherwise replace the result of a later one.
+    private val myProfileListFlow = myProfilesChanged.map {
+        val workspace = project.service<CMakeWorkspace>()
+        readAction {
+            workspace.profileInfos.toList()
+        }
+    }.stateIn(cs, SharingStarted.Eagerly, emptyList())
 
     init {
-        val block: suspend CoroutineScope.() -> Unit = {
-            val workspace = project.service<CMakeWorkspace>()
-            myProfileListFlow.value = readAction {
-                workspace.profileInfos.toList()
-            }
-        }
-
         project.messageBus.connect(cs).subscribe(CMakeWorkspaceListener.TOPIC, object : CMakeWorkspaceListener {
             override fun reloadingFinished(canceled: Boolean) {
-                cs.launch(block = block)
+                myProfilesChanged.tryEmit(Unit)
             }
         })
-        cs.launch(block = block)
+        myProfilesChanged.tryEmit(Unit)
 
         initFromExecutionManager()
     }
@@ -59,7 +63,8 @@ class CMakeActiveProfileService(private val project: Project, private val cs: Co
             manager.activeTarget as? CMakeBuildProfileExecutionTarget
         } ?: return@launch
 
-        profileName = target.profileName
+        // Do not replace the profile of a target that has become active in the meantime.
+        myProfileNameFlow.compareAndSet("", target.profileName)
     }
 
     /**
