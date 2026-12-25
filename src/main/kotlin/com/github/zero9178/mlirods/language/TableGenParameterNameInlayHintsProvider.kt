@@ -5,6 +5,7 @@ import com.github.zero9178.mlirods.language.generated.psi.TableGenArgValueItem
 import com.github.zero9178.mlirods.language.generated.psi.TableGenFieldAccessValueNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenIdentifierValueNode
 import com.github.zero9178.mlirods.language.generated.psi.TableGenTemplateArgDecl
+import com.github.zero9178.mlirods.language.psi.TableGenBlockComment
 import com.github.zero9178.mlirods.model.TableGenCompilationContext
 import com.intellij.codeInsight.hints.declarative.HintFormat
 import com.intellij.codeInsight.hints.declarative.InlayActionData
@@ -19,6 +20,7 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.createSmartPointer
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.psi.util.parentOfType
 import com.intellij.psi.util.startOffset
 
@@ -53,6 +55,11 @@ private val HEURISTICS = listOf(
     },
     // A name of a single character, e.g. 'p', does not describe the meaning of the argument.
     ParameterNameHeuristic("single.character.name") { _, decl -> decl.name?.length != 1 },
+    // The author already explained the argument, in a comment such as '/*isCommutable=*/'. Line comments do not count,
+    // as they usually belong to the argument before them on the same line.
+    ParameterNameHeuristic("argument.comment") { argument, _ ->
+        PsiTreeUtil.skipWhitespacesBackward(argument) !is TableGenBlockComment
+    },
 )
 
 /**

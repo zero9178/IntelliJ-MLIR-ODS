@@ -190,6 +190,11 @@
                     nameKey="tableGen.inlay.parameters.singleCharacterName.name"
                     descriptionKey="tableGen.inlay.parameters.singleCharacterName.description"
                     enabledByDefault="false"/>
+            <option optionId="argument.comment"
+                    bundle="messages.MyBundle"
+                    nameKey="tableGen.inlay.parameters.argumentComment.name"
+                    descriptionKey="tableGen.inlay.parameters.argumentComment.description"
+                    enabledByDefault="false"/>
         </codeInsight.declarativeInlayProvider>
         <localInspection language="TableGen"
                          shortName="TableGenRedefinedField"
