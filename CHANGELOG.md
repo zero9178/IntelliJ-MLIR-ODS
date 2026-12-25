@@ -23,6 +23,9 @@
 - A gutter icon next to a class declaration, e.g. `class Pred;`, navigates to the definition of the class.
 - Quick documentation of bang operators, also within completion, shows their signatures and description from the
   TableGen Programmer's Reference.
+- TableGen files can be reformatted. This adjusts the spaces within a line and the indentation of statements. Statements
+  spanning multiple lines keep their layout. The indent size can be configured under
+  <kbd>Editor</kbd> > <kbd>Code Style</kbd> > <kbd>TableGen</kbd>.
 
 ### Changed
 

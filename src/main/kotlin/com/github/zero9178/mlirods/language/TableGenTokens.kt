@@ -78,3 +78,53 @@ val BANG_OPERATORS = TokenSet.create(
     TableGenTypes.BANG_SWITCH,
     TableGenTypes.BANG_SORT,
 )
+
+/**
+ * Elements whose '{' and '}' surround a body of items or statements, as opposed to those surrounding bits.
+ */
+val BODY_OWNERS = TokenSet.create(
+    TableGenTypes.CLASS_STATEMENT,
+    TableGenTypes.DEF_STATEMENT,
+    TableGenTypes.DEFSET_STATEMENT,
+    TableGenTypes.FOREACH_STATEMENT,
+    TableGenTypes.IF_BODY,
+    TableGenTypes.LET_STATEMENT,
+    TableGenTypes.MULTICLASS_STATEMENT,
+)
+
+/**
+ * Statements and body items, the elements of the syntax tree which are scope items.
+ */
+val STATEMENTS = TokenSet.create(
+    TableGenTypes.ASSERT_STATEMENT,
+    TableGenTypes.CLASS_STATEMENT,
+    TableGenTypes.DEF_STATEMENT,
+    TableGenTypes.DEFM_STATEMENT,
+    TableGenTypes.DEFSET_STATEMENT,
+    TableGenTypes.DEFTYPE_STATEMENT,
+    TableGenTypes.DEFVAR_STATEMENT,
+    TableGenTypes.DUMP_STATEMENT,
+    TableGenTypes.FIELD_BODY_ITEM,
+    TableGenTypes.FOREACH_STATEMENT,
+    TableGenTypes.IF_STATEMENT,
+    TableGenTypes.LET_BODY_ITEM,
+    TableGenTypes.LET_STATEMENT,
+    TableGenTypes.MULTICLASS_STATEMENT,
+    TableGenTypes.OTHERS_STATEMENT,
+)
+
+/**
+ * The preprocessor directives, including 'include'.
+ */
+val DIRECTIVES = TokenSet.create(
+    TableGenTypes.DEFINE_DIRECTIVE,
+    TableGenTypes.ELSE_DIRECTIVE,
+    TableGenTypes.ENDIF_DIRECTIVE,
+    TableGenTypes.IFDEF_IFNDEF_DIRECTIVE,
+    TableGenTypes.INCLUDE_DIRECTIVE,
+)
+
+/**
+ * Preprocessor directives and the code they disable, neither of which is part of the program.
+ */
+val PREPROCESSING = TokenSet.orSet(DIRECTIVES, TokenSet.create(TableGenTypes.SKIPPED_CODE_BLOCK))

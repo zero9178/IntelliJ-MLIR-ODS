@@ -118,6 +118,10 @@
                                 implementationClass="com.github.zero9178.mlirods.language.completion.TableGenMultiClassCompletionContributor"/>
         <completion.confidence language="TableGen"
                                implementationClass="com.github.zero9178.mlirods.language.completion.TableGenCompletionConfidence"/>
+        <lang.formatter language="TableGen"
+                        implementationClass="com.github.zero9178.mlirods.language.format.TableGenFormattingModelBuilder"/>
+        <langCodeStyleSettingsProvider
+                implementation="com.github.zero9178.mlirods.language.format.TableGenLanguageCodeStyleSettingsProvider"/>
         <iconProvider implementation="com.github.zero9178.mlirods.language.TableGenIconProvider"/>
         <lang.findUsagesProvider language="TableGen"
                                  implementationClass="com.github.zero9178.mlirods.language.TableGenFindUsageProvider"/>
