@@ -32,6 +32,9 @@ sealed interface SuspendingCachedValueScope : CoroutineScope {
     /**
      * Makes the value depend on the modification count of all [trackers]. [ModificationTracker.EVER_CHANGED] makes the
      * value not be cached at all: concurrent requests still share one computation, but the next request computes anew.
+     *
+     * Pass the very same tracker every time the same thing is depended on. Dependencies on different instances are kept
+     * apart, making a value computed from many others collect one from each of them.
      */
     fun dependsOn(vararg trackers: ModificationTracker)
 
