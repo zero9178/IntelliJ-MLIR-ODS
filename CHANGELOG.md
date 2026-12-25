@@ -28,9 +28,9 @@
   <kbd>Editor</kbd> > <kbd>Code Style</kbd> > <kbd>TableGen</kbd>.
 - Inlay hints show the name of the template argument in front of each positional argument passed to a class or
   multiclass, e.g. `I<opcode = 0x88, format = MRMDestMem>`. Arguments that are references of the same name are left out,
-  as are names of a single character and the arguments of classes and multiclasses with a single template argument. Each
-  of these can be included with an option. The hints are disabled by default and can be enabled under
-  <kbd>Editor</kbd> > <kbd>Inlay Hints</kbd>.
+  as are names of a single character, the arguments of classes and multiclasses with a single template argument and
+  arguments preceded by a block comment, e.g. `/*isCommutable=*/`. Each of these can be included with an option.
+  The hints are disabled by default and can be enabled under <kbd>Editor</kbd> > <kbd>Inlay Hints</kbd>.
 
 ### Changed
 

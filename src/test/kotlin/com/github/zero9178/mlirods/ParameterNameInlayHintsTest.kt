@@ -117,6 +117,29 @@ class ParameterNameInlayHintsTest : DeclarativeInlayHintsProviderTestCase() {
         """
     )
 
+    fun `test argument preceded by block comment has no parameter name`() = doTest(
+        """
+        class Triple<int first, int second, int third> {
+          int sum = !add(first, second, third);
+        }
+        def a : Triple</*first=*/1, /*second=*/ 2, /* third = */
+                       3>;
+        def b : Triple</*other=*/1, /*<# second = #>*/2, /*<# third = #>*/3>;
+        def c : Triple</*first*/1, /* the second */ 2, /*0*/3>;
+        """
+    )
+
+    fun `test other comments do not affect parameter name`() = doTest(
+        """
+        class Triple<int first, int second, int third> {
+          int sum = !add(first, second, third);
+        }
+        def a : Triple</*<# first = #>*/1, /*<# second = #>*/2, // third
+                       /*<# third = #>*/3>;
+        def b : Triple</*<# first = #>*/1/*first=*/, /*<# second = #>*/2, /*<# third = #>*/3>;
+        """
+    )
+
     fun `test arguments without template argument have no parameter name`() = doTest(
         """
         class Pair<int first, int second> {
@@ -170,6 +193,16 @@ class ParameterNameInlayHintsTest : DeclarativeInlayHintsProviderTestCase() {
         "single.character.name"
     )
 
+    fun `test argument preceded by block comment option`() = doTest(
+        """
+        class Pair<int first, int second> {
+          int sum = !add(first, second);
+        }
+        def p : Pair</*first=*//*<# first = #>*/1, /*<# second = #>*/2>;
+        """,
+        "argument.comment"
+    )
+
     fun `test hint left out for multiple reasons requires all options`() {
         doTest(
             """
@@ -194,7 +227,7 @@ class ParameterNameInlayHintsTest : DeclarativeInlayHintsProviderTestCase() {
     fun `test preview`() = doTestPreview("preview")
 
     fun `test option previews`() {
-        for (option in listOf("same.name", "single.template.argument", "single.character.name")) {
+        for (option in listOf("same.name", "single.template.argument", "single.character.name", "argument.comment")) {
             doTestPreview(option, option)
         }
     }
