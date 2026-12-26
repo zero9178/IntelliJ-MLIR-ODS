@@ -100,7 +100,7 @@ interface TableGenFieldScopeNode : TableGenIdentifierScopeNode {
     @RequiresReadLock
     suspend fun effectiveFieldAssignments(
         context: TableGenCompilationContext,
-    ): Map<String, List<TableGenFieldAssignmentNode>> = EffectiveFieldAssignmentsView(allFieldAssignments(context))
+    ): EffectiveFieldAssignmentsView = EffectiveFieldAssignmentsView(allFieldAssignments(context))
 
     /**
      * Returns a sequence of all references to base classes that should be used for field lookup.
@@ -259,7 +259,7 @@ private fun baseClassesOf(
  * The view returned by [TableGenFieldScopeNode.effectiveFieldAssignments] over the assignments [all] returned by
  * [TableGenFieldScopeNode.allFieldAssignments].
  */
-private class EffectiveFieldAssignmentsView(
+class EffectiveFieldAssignmentsView internal constructor(
     private val all: Map<String, List<TableGenFieldAssignmentNode>>,
 ) : AbstractMap<String, List<TableGenFieldAssignmentNode>>() {
     override val size: Int
@@ -271,6 +271,13 @@ private class EffectiveFieldAssignmentsView(
     override fun containsKey(key: String): Boolean = all.containsKey(key)
 
     override fun get(key: String): List<TableGenFieldAssignmentNode>? = all[key]?.let(::effectiveAssignments)
+
+    /**
+     * Returns the field body item declaring the field [fieldName], or null if there is no such field. It is not
+     * necessarily one of the effective assignments, as a 'let' setting the entire field replaces its initial value.
+     */
+    fun declarationOf(fieldName: String): TableGenFieldBodyItem? =
+        all[fieldName]?.firstNotNullOfOrNull { it as? TableGenFieldBodyItem }
 
     override val entries: Set<Map.Entry<String, List<TableGenFieldAssignmentNode>>> =
         object : AbstractSet<Map.Entry<String, List<TableGenFieldAssignmentNode>>>() {

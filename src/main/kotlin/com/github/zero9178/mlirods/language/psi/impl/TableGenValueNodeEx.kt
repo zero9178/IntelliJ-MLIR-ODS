@@ -50,7 +50,8 @@ class TableGenEvaluationContext private constructor(
         defStatement: TableGenDefStatement,
         compilationContext: TableGenCompilationContext,
     ) : this(compilationContext, defStatement, {
-        defStatement.allArgToTemplateArgMapping(compilationContext)[it]?.evaluate(this) ?: TableGenUnknownValue
+        defStatement.allArgToTemplateArgMapping(compilationContext)[it]?.evaluate(this)
+            ?.convertedToTypeOf(it, compilationContext) ?: TableGenUnknownValue
     }, { fieldName ->
         evaluateFieldAssignments(defStatement, fieldName)
     })
@@ -68,14 +69,14 @@ class TableGenEvaluationContext private constructor(
             val argument = instantiation.argValueItemList.firstOrNull {
                 it.referencedDefinition(compilationContext) == decl
             }
-            argument?.valueNode?.evaluate(outer)
+            val value = argument?.valueNode?.evaluate(outer)
             // 'allArgToTemplateArgMapping' only binds the template arguments of the base classes of the
             // instantiated class. Its own are bound by this instantiation alone and default to values of the
             // instantiated class.
                 ?: (instantiation.referencedClass(compilationContext)
                     ?.allArgToTemplateArgMapping(compilationContext)
                     ?.get(decl) ?: decl.valueNode)?.evaluate(this)
-                ?: TableGenUnknownValue
+            value?.convertedToTypeOf(decl, compilationContext) ?: TableGenUnknownValue
         },
         { fieldName ->
             evaluateFieldAssignments(instantiation.referencedClass(compilationContext), fieldName)
@@ -110,11 +111,11 @@ class TableGenEvaluationContext private constructor(
      * [TableGenRecord.effectiveFieldAssignments].
      */
     private suspend fun evaluateFieldAssignments(record: TableGenRecord?, fieldName: String): TableGenValue {
-        val assignments =
-            record?.effectiveFieldAssignments(compilationContext)[fieldName] ?: return TableGenUnknownValue
+        val fieldAssignments = record?.effectiveFieldAssignments(compilationContext) ?: return TableGenUnknownValue
+        val assignments = fieldAssignments[fieldName] ?: return TableGenUnknownValue
         // The value is null until an assignment sets it. A partial assignment before that is invalid TableGen, e.g. a
         // 'let append' on a field that is never declared, and yields an unknown value.
-        return assignments.fold(null) { value, assignment ->
+        val result = assignments.fold<_, TableGenValue?>(null) { value, assignment ->
             val assigned = assignment.assignedValueNode?.evaluate(this)
             when (assignment) {
                 // Like in TableGen, a field declared without a value is '?', even if it redefines an inherited field.
@@ -128,7 +129,8 @@ class TableGenEvaluationContext private constructor(
 
                 else -> TableGenUnknownValue
             }
-        } ?: TableGenUnknownValue
+        } ?: return TableGenUnknownValue
+        return result.convertedToTypeOf(fieldAssignments.declarationOf(fieldName), compilationContext)
     }
 }
 
