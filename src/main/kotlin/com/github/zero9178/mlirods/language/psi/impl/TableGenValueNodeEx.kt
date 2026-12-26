@@ -315,3 +315,42 @@ interface TableGenStringValueNodeEx : TableGenAtomicValue {
 
     val stub: TableGenStringValueNodeStub?
 }
+
+/**
+ * Returns the value of [literal], the text of a single line string literal including its quotes. The closing quote may be
+ * missing. This is the part of a [TableGenLineStringValue] that can be computed without PSI.
+ */
+fun unescapeLineString(literal: String): String {
+    assert(literal.startsWith('"')) { "expected a line string literal" }
+
+    var text = literal.drop(1)
+    if (text.endsWith('"'))
+        text = text.dropLast(1)
+
+    val result = StringBuilder()
+    val iter = text.iterator()
+    while (iter.hasNext()) {
+        when (val c = iter.nextChar()) {
+            '\\' -> {
+                if (!iter.hasNext()) {
+                    result.append(c)
+                    continue
+                }
+                when (val c2 = iter.nextChar()) {
+                    'n' -> result.append('\n')
+                    't' -> result.append('\t')
+                    '\\' -> result.append('\\')
+                    '\'' -> result.append('\'')
+                    '\"' -> result.append('\"')
+                    else -> {
+                        result.append(c)
+                        result.append(c2)
+                    }
+                }
+            }
+
+            else -> result.append(c)
+        }
+    }
+    return result.toString()
+}
