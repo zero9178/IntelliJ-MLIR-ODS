@@ -876,7 +876,8 @@ slice_element_range ::= value_node ('...' | '-') value_node {
 
 private simple_value_node ::= integer_value_node
                           | binary_integer_value_node
-                          | string_value_node
+                          | line_string_value
+                          | block_string_value
                           | bool_value_node
                           | undef_value_node
                           | bits_init_value_node
@@ -917,18 +918,23 @@ binary_integer_value_node ::= BINARY_INTEGER {
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenBinaryIntegerNodeMixin"
     elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenBinaryIntegerValueNodeStubElementType"
 }
-string_value_node ::= block_string_value
-                    | LINE_STRING_LITERAL+ LINE_STRING_LITERAL_BAD?
-                    | LINE_STRING_LITERAL_BAD {
+// Fake base class of the two kinds of strings.
+fake string_value_node ::= {
     implements=[
         "com.github.zero9178.mlirods.language.psi.impl.TableGenStringValueNodeEx"
     ]
     methods=[
-        evaluateAtomic
         toString
     ]
     mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenStringValueNodeMixin"
-    elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenStringValueNodeStubElementType"
+}
+// One or more adjacent literals, which TableGen concatenates.
+line_string_value ::= LINE_STRING_LITERAL+ LINE_STRING_LITERAL_BAD?
+                    | LINE_STRING_LITERAL_BAD {
+    extends=string_value_node
+    mixin="com.github.zero9178.mlirods.language.psi.impl.TableGenLineStringValueMixin"
+    stubClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenValueNodeStub"
+    elementTypeClass="com.github.zero9178.mlirods.language.stubs.impl.TableGenLineStringValueStubElementType"
 }
 block_string_value ::= BLOCK_STRING_LITERAL {
     extends=string_value_node

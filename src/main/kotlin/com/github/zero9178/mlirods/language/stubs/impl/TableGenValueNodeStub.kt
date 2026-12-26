@@ -148,13 +148,15 @@ interface TableGenStringValueNodeStub : TableGenValueNodeStub {
     val value: String
 }
 
-class TableGenStringValueNodeStubElementType(
-    debugName: String
-) : TableGenStubElementType<TableGenStringValueNodeStub, TableGenStringValueNode>(
-    debugName, ::TableGenStringValueNodeImpl,
-) {
+/**
+ * Abstract base class of the stub element types of all kinds of strings.
+ */
+sealed class TableGenStringValueNodeStubElementType<PsiT : TableGenStringValueNode>(
+    debugName: String,
+    psiConstructor: (TableGenStringValueNodeStub, TableGenStubElementType<TableGenStringValueNodeStub, PsiT>) -> PsiT
+) : TableGenStubElementType<TableGenStringValueNodeStub, PsiT>(debugName, psiConstructor) {
     override fun createStub(
-        psi: TableGenStringValueNode, parentStub: StubElement<out PsiElement?>?
+        psi: PsiT, parentStub: StubElement<out PsiElement?>?
     ): TableGenStringValueNodeStub {
         // Store the decoded value so that stub-based evaluation matches AST-based evaluation.
         return TableGenStringValueNodeStubImpl(psi.evaluateAtomic().value, parentStub, this)
@@ -181,31 +183,11 @@ private class TableGenStringValueNodeStubImpl(
     parent, elementType
 ), TableGenStringValueNodeStub
 
-// 'block_string_value' is a sub type of 'string_value_node' and therefore shares its [TableGenStringValueNodeStub].
-class TableGenBlockStringValueStubElementType(
-    debugName: String
-) : TableGenStubElementType<TableGenStringValueNodeStub, TableGenBlockStringValue>(
-    debugName, ::TableGenBlockStringValueImpl,
-) {
-    override fun createStub(
-        psi: TableGenBlockStringValue, parentStub: StubElement<out PsiElement?>?
-    ): TableGenStringValueNodeStub {
-        // Store the decoded value so that stub-based evaluation matches AST-based evaluation.
-        return TableGenStringValueNodeStubImpl(psi.evaluateAtomic().value, parentStub, this)
-    }
+class TableGenLineStringValueStubElementType(debugName: String) :
+    TableGenStringValueNodeStubElementType<TableGenLineStringValue>(debugName, ::TableGenLineStringValueImpl)
 
-    override fun serialize(
-        stub: TableGenStringValueNodeStub, dataStream: StubOutputStream
-    ) {
-        dataStream.writeUTFFast(stub.value)
-    }
-
-    override fun deserialize(
-        dataStream: StubInputStream, parentStub: StubElement<*>?
-    ): TableGenStringValueNodeStub {
-        return TableGenStringValueNodeStubImpl(dataStream.readUTFFast(), parentStub, this)
-    }
-}
+class TableGenBlockStringValueStubElementType(debugName: String) :
+    TableGenStringValueNodeStubElementType<TableGenBlockStringValue>(debugName, ::TableGenBlockStringValueImpl)
 
 /**
  * Stub interface for [TableGenBoolValueNode].

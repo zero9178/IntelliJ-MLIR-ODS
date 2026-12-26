@@ -10,6 +10,8 @@ class TableGenTokenType(@NonNls debugName: String) : IElementType(debugName, Tab
 class TableGenElementType(@NonNls debugName: String) : IElementType(debugName, TableGenLanguage.INSTANCE)
 
 val COMMENTS = TokenSet.create(TableGenTypes.LINE_COMMENT, TableGenTypes.BLOCK_COMMENT)
+val LINE_STRING_LITERALS = TokenSet.create(TableGenTypes.LINE_STRING_LITERAL, TableGenTypes.LINE_STRING_LITERAL_BAD)
+
 val STRING_LITERALS = TokenSet.create(
     TableGenTypes.BLOCK_STRING_LITERAL,
     TableGenTypes.LINE_STRING_LITERAL,

@@ -110,7 +110,7 @@ interface TableGenStubElementTypes {
         val BINARY_INTEGER_VALUE_NODE = TableGenTypes.BINARY_INTEGER_VALUE_NODE!!
 
         @JvmField
-        val STRING_VALUE_NODE = TableGenTypes.STRING_VALUE_NODE!!
+        val LINE_STRING_VALUE = TableGenTypes.LINE_STRING_VALUE!!
 
         @JvmField
         val BOOL_VALUE_NODE = TableGenTypes.BOOL_VALUE_NODE!!

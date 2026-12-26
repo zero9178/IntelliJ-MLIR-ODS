@@ -71,6 +71,46 @@ class ValueComputationTest : BasePlatformTestCase() {
         )
     )
 
+    fun `test string literals on separate lines`() = doTest(
+        """
+            defvar v = "a"
+                       "b";
+        """.trimIndent(),
+        TableGenStringValue("ab")
+    )
+
+    fun `test string literals separated by comment`() = doTest(
+        """
+            defvar v = "a" /* note */ "b";
+        """.trimIndent(),
+        TableGenStringValue("ab")
+    )
+
+    fun `test string literals separated by skipped code`() = doTest(
+        """
+            defvar v = "a"
+            #ifdef UNDEFINED
+            "skipped"
+            #endif
+            "b";
+        """.trimIndent(),
+        TableGenStringValue("ab")
+    )
+
+    fun `test string literals within active conditional code`() = doTest(
+        """
+            #define DEFINED
+            defvar v = "a"
+            #ifdef DEFINED
+            "included"
+            #else
+            "skipped"
+            #endif
+            "b";
+        """.trimIndent(),
+        TableGenStringValue("aincludedb")
+    )
+
     fun `test block string literal`() = doTest(
         """
             defvar v = [{ \n }];

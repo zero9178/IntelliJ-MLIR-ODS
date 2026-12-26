@@ -34,7 +34,7 @@ class TableGenStubFileElementType :
     }
 
     override fun getStubVersion(): Int {
-        return 41
+        return 42
     }
 
     override fun deserialize(
