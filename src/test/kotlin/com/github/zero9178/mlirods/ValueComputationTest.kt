@@ -4,6 +4,7 @@ package com.github.zero9178.mlirods
 import com.github.zero9178.mlirods.language.generated.psi.TableGenDefvarStatement
 import com.github.zero9178.mlirods.language.psi.TableGenFile
 import com.github.zero9178.mlirods.language.psi.impl.TableGenEvaluationContext
+import com.github.zero9178.mlirods.language.types.TableGenBitsType
 import com.github.zero9178.mlirods.language.types.TableGenIntType
 import com.github.zero9178.mlirods.language.types.TableGenStringType
 import com.github.zero9178.mlirods.language.values.*
@@ -15,6 +16,7 @@ import com.intellij.psi.PsiManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.assertInstanceOf
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.intellij.lang.annotations.Language
 
 class ValueComputationTest : BasePlatformTestCase() {
 
@@ -787,11 +789,172 @@ class ValueComputationTest : BasePlatformTestCase() {
         assertEquals(TableGenIntegerValue(5), computeOnSmallStack { statement.valueNode!!.evaluateBlocking(context) })
     }
 
-    fun doTest(source: String, expectedValue: TableGenValue) = doTest(source) {
-        assertEquals(expectedValue, it)
+    fun `test negative integer in bits field is unsigned`() = doTest(
+        """
+        class A {
+            bits<8> b = -1;
+            int c = b;
+        }
+        def a : A;
+        defvar v = a.c;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer assigned to bits by let is unsigned`() = doTest(
+        """
+        class A {
+            bits<8> b;
+            let b = -1;
+        }
+        def a : A;
+        defvar v = a.b;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer assigned to bits by top level let is unsigned`() = doTest(
+        """
+        class A {
+            bits<8> b;
+        }
+        let b = -1 in
+        def a : A;
+        defvar v = a.b;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer passed as bits argument of def is unsigned`() = doTest(
+        """
+        class A<bits<8> i> {
+            int v = i;
+        }
+        def d : A<-1>;
+        defvar v = d.v;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer passed as bits argument of instantiation is unsigned`() = doTest(
+        """
+        class A<bits<8> i> {
+            int v = i;
+        }
+        defvar v = A<-1>.v;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer as default of bits argument is unsigned`() = doTest(
+        """
+        class A<bits<8> i = -1> {
+            int v = i;
+        }
+        defvar v = A<>.v;
+    """.trimIndent(), TableGenIntegerValue(255)
+    )
+
+    fun `test negative integer in list of bits field is unsigned`() = doTest(
+        """
+        def t {
+            list<bits<8>> l = [-1];
+        }
+        defvar v = t.l;
+    """.trimIndent(), TableGenListValue(listOf(TableGenIntegerValue(255)), TableGenBitsType(8))
+    )
+
+    fun `test list of integers assigned to list of bits field is unsigned`() = doTest(
+        """
+        def b {
+            list<int> l = [-1];
+        }
+        def t {
+            list<bits<8>> l = b.l;
+        }
+        defvar v = t.l;
+    """.trimIndent(), TableGenListValue(listOf(TableGenIntegerValue(255)), TableGenBitsType(8))
+    )
+
+    fun `test negative integer in list literal of bits is not converted`() = doTest(
+        """
+        defvar v = [-1]<bits<8>>;
+    """.trimIndent(), TableGenListValue(listOf(TableGenIntegerValue(-1)), TableGenBitsType(8))
+    )
+
+    fun `test list literal of bits assigned to field of same type is not converted`() = doTest(
+        """
+        def t {
+            list<bits<8>> l = [-1]<bits<8>>;
+        }
+        defvar v = t.l;
+    """.trimIndent(), TableGenListValue(listOf(TableGenIntegerValue(-1)), TableGenBitsType(8))
+    )
+
+    fun `test smallest negative integer fitting into bits`() = doTest(
+        """
+        def a {
+            bits<8> b = -128;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenIntegerValue(128)
+    )
+
+    fun `test negative integer in 64 bits is unchanged`() = doTest(
+        """
+        def a {
+            bits<64> b = -1;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenIntegerValue(-1)
+    )
+
+    fun `test negative integer not fitting into bits is unknown`() = doTest(
+        """
+        def a {
+            bits<8> b = -129;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenUnknownValue
+    )
+
+    fun `test positive integer not fitting into bits is unknown`() = doTest(
+        """
+        def a {
+            bits<8> b = 300;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenUnknownValue
+    )
+
+    fun `test inherited integer not fitting into bits is unknown`() = doTest(
+        """
+        class A {
+            bits<8> b = -200;
+        }
+        def a : A;
+        defvar v = a.b;
+    """.trimIndent(), TableGenUnknownValue
+    )
+
+    fun `test positive integer not fitting into bit is unknown`() = doTest(
+        """
+        def a {
+            bit b = 2;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenUnknownValue
+    )
+
+    fun `test negative integer not fitting into bit is unknown`() = doTest(
+        """
+        def a {
+            bit b = -1;
+        }
+        defvar v = a.b;
+    """.trimIndent(), TableGenUnknownValue
+    )
+
+    fun doTest(@Language("TableGen") source: String, expectedValue: TableGenValue) = doTest(source) {
+        assertEquals(source, expectedValue, it)
     }
 
-    fun doTest(source: String, expectedCondition: (TableGenValue) -> Unit) {
+    fun doTest(@Language("TableGen") source: String, expectedCondition: (TableGenValue) -> Unit) {
         val file = assertInstanceOf<TableGenFile>(myFixture.configureByText("test.td", source))
         val statement = assertInstanceOf<TableGenDefvarStatement>(file.lastChild)
         val context = TableGenEvaluationContext(TableGenCompilationContext.activeFor(file))
