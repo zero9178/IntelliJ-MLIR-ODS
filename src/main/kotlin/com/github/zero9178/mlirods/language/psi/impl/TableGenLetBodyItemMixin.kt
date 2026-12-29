@@ -56,7 +56,7 @@ abstract class TableGenLetBodyItemMixin : StubBasedPsiElementBase<TableGenLetBod
 
                 return when (value.iElementType) {
                     // Print literal atoms only.
-                    TableGenTypes.STRING_VALUE_NODE,
+                    TableGenTypes.LINE_STRING_VALUE,
                     TableGenTypes.INTEGER_VALUE_NODE,
                     TableGenTypes.BINARY_INTEGER_VALUE_NODE,
                     TableGenTypes.BOOL_VALUE_NODE,

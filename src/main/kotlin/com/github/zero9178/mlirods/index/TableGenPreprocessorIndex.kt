@@ -6,7 +6,7 @@ import com.github.zero9178.mlirods.language.TableGenFileType
 import com.github.zero9178.mlirods.language.TableGenLexerAdapter
 import com.github.zero9178.mlirods.language.generated.TableGenTypes
 import com.github.zero9178.mlirods.language.isTableGenFile
-import com.github.zero9178.mlirods.language.psi.impl.TableGenPsiImplUtil.Companion.getStringValue
+import com.github.zero9178.mlirods.language.psi.impl.unescapeLineString
 import com.intellij.lexer.FilterLexer
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.impl.LoadTextUtil
@@ -179,7 +179,7 @@ private fun computePreprocessorDirectives(text: CharSequence): List<TableGenPrep
             TableGenTypes.HASHTAG_IFNDEF -> operand(TableGenTypes.IDENTIFIER)?.let(::Ifndef)
             TableGenTypes.HASHTAG_ELSE -> Else
             TableGenTypes.HASHTAG_ENDIF -> Endif
-            TableGenTypes.INCLUDE -> operand(TableGenTypes.LINE_STRING_LITERAL)?.let { Include(getStringValue(it)) }
+            TableGenTypes.INCLUDE -> operand(TableGenTypes.LINE_STRING_LITERAL)?.let { Include(unescapeLineString(it)) }
 
             else -> null
         } ?: continue

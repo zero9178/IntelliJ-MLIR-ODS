@@ -3,6 +3,7 @@ package com.github.zero9178.mlirods.language.psi.impl
 import com.github.zero9178.mlirods.language.generated.psi.TableGenBlockStringValue
 import com.github.zero9178.mlirods.language.generated.psi.impl.TableGenStringValueNodeImpl
 import com.github.zero9178.mlirods.language.stubs.impl.TableGenValueNodeStub
+import com.github.zero9178.mlirods.language.values.TableGenStringValue
 import com.intellij.lang.ASTNode
 import com.intellij.psi.LiteralTextEscaper
 import com.intellij.psi.PsiLanguageInjectionHost
@@ -14,6 +15,9 @@ abstract class TableGenBlockStringValueMixin : TableGenStringValueNodeImpl, Tabl
     constructor(node: ASTNode) : super(node)
 
     constructor(stub: TableGenValueNodeStub, stubType: IStubElementType<*, *>) : super(stub, stubType)
+
+    override fun evaluateAtomic() =
+        TableGenStringValue(stub?.value ?: text.removePrefix("[{").removeSuffix("}]"))
 
     override fun isValidHost() = true
 

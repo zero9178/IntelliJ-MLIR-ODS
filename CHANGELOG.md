@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Adjacent string literals now evaluate to just the concatenation of the literals, as in TableGen. The whitespace and
+  comments between them previously ended up in the value.
+
 ## [0.19.0] - 2026-12-26
 
 ### Added

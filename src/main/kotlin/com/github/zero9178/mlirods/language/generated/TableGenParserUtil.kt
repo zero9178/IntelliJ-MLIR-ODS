@@ -113,7 +113,8 @@ class TableGenParserUtil {
             val marker =
                 GeneratedParserUtilBase.enter_section_(builder, level, GeneratedParserUtilBase._NONE_, "<value>")
             result = TableGenParser.integer_value_node(builder, level + 1)
-            if (!result) result = TableGenParser.string_value_node(builder, level + 1)
+            if (!result) result = TableGenParser.line_string_value(builder, level + 1)
+            if (!result) result = TableGenParser.block_string_value(builder, level + 1)
             if (!result) result = TableGenParser.bool_value_node(builder, level + 1)
             if (!result) result = TableGenParser.undef_value_node(builder, level + 1)
             if (!result) result = TableGenParser.list_init_value_node(builder, level + 1)
